@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>NEXUS VPS — إنشاء حساب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;600;700;800;900&display=swap">
+<style>
+:root{
+  --bg:#090909;--panel:#121212;--panel2:#181818;--border:#292929;
+  --text:#eee;--muted:#8b8b8b;--accent:#e63946;--accent2:#9f1729;--danger:#ef4444;--ok:#4ade80;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 80% 15%,rgba(230,57,70,.14),transparent 38%),var(--bg);
+  color:var(--text);font-family:"Cairo",system-ui,sans-serif;
+}
+.mono{font-family:"JetBrains Mono",monospace;direction:ltr}
+.card{
+  width:100%;max-width:450px;background:var(--panel);border:1px solid var(--border);
+  border-top:3px solid var(--accent);border-radius:18px;padding:24px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.logo{font-family:"Orbitron",sans-serif;font-weight:900;font-size:20px;letter-spacing:2px}
+.logo span{color:var(--accent)}
+.badge{font-size:11px;padding:4px 10px;border-radius:99px;background:rgba(230,57,70,.14);color:var(--accent);border:1px solid rgba(230,57,70,.35);font-weight:700}
+h1{margin:0 0 6px;font-size:20px;font-weight:800}
+.sub{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.info{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:16px;font-size:12px;line-height:1.7}
+.row{margin-bottom:12px}
+.label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.input{width:100%;padding:11px 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;outline:none;font-size:14px}
+.input:focus{border-color:var(--accent)}
+.btn-primary{width:100%;padding:12px 16px;border-radius:11px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+.btn-secondary{width:100%;padding:11px 14px;border-radius:11px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;margin-top:10px}
+.msg{display:none;padding:10px 12px;border-radius:10px;margin-bottom:14px;font-size:12.5px;font-weight:700}
+.msg.err{display:block;background:rgba(239,68,68,.14);border:1px solid var(--danger);color:#fca5a5}
+.msg.ok{display:block;background:rgba(74,222,128,.14);border:1px solid var(--ok);color:var(--ok)}
+.foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);text-align:center}
+.foot a{color:var(--accent);text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <div class="logo">NE<span>X</span>US VPS</div>
+    <span class="badge">✨ إنشاء حساب</span>
+  </div>
+  <h1>✨ إنشاء حساب جديد</h1>
+  <p class="sub">إنشاء الحسابات يتم عبر جلسة المسؤول في السيرفر أو عبر لوحة الأدمن.</p>
+
+  <div class="info">
+    • الحساب العادي يحصل على حد افتراضي قابل للتخصيص من المسؤول.<br>
+    • لطلب حساب أو ترقية تواصل مع المسؤول على تيليجرام: <b>@Y_20_20</b>
+  </div>
+
+  <div id="msgBox" class="msg"></div>
+
+  <form id="createForm" novalidate>
+    <div class="row">
+      <label class="label">اسم المستخدم</label>
+      <input class="input mono" id="regUser" placeholder="user_name" required>
+    </div>
+    <div class="row">
+      <label class="label">البريد الإلكتروني</label>
+      <input class="input mono" id="regEmail" type="email" placeholder="user@example.com">
+    </div>
+    <div class="row">
+      <label class="label">كلمة المرور</label>
+      <input class="input mono" id="regPass" type="password" placeholder="••••••" required>
+    </div>
+    <div class="row">
+      <label class="label">مدة الاشتراك بالأيام</label>
+      <input class="input mono" id="regDays" type="number" min="1" value="30">
+    </div>
+    <button type="submit" class="btn-primary">✨ إرسال طلب / إنشاء الحساب</button>
+  </form>
+
+  <button type="button" class="btn-secondary" onclick="location.href='/login'">🏠 العودة لتسجيل الدخول</button>
+
+  <div class="foot">
+    تواصل مع الدعم الفني: <a href="https://t.me/Y_20_20" target="_blank">@Y_20_20</a> · قناة التحديثات: <a href="https://t.me/Aehabbb" target="_blank">@Aehabbb</a>
+  </div>
+</div>
+
+<script>
+const msgBox = document.getElementById("msgBox");
+function showMsg(text, type) {
+  msgBox.className = "msg " + type;
+  msgBox.textContent = text;
+}
+
+document.getElementById("createForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  msgBox.className = "msg";
+  const username = document.getElementById("regUser").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPass").value;
+  const days = parseInt(document.getElementById("regDays").value || "30", 10);
+
+  try {
+    const res = await fetch("/api/auth/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, email, password, days })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      showMsg(data.message || "تم إنشاء الحساب بنجاح ✅", "ok");
+    } else {
+      showMsg(data.message || "إنشاء الحسابات متاح للمسؤول فقط — سجل دخولك كأدمن أو تواصل مع @Y_20_20", "err");
+    }
+  } catch (_) {
+    showMsg("تعذر الاتصال بالسيرفر", "err");
+  }
+});
+</script>
+</body>
+</html>

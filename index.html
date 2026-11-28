@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#090909">
+<title>NEXUS VPS — لوحة التحكم والاستضافة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;600;700;800;900&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#090909;--panel:#121212;--panel2:#181818;--border:#292929;
+  --text:#eee;--muted:#8b8b8b;--accent:#e63946;--accent2:#9f1729;
+  --hover:#222;--shadow:rgba(0,0,0,.55);
+  --ok:#4ade80;--warn:#facc15;--danger:#ef4444;--info:#38bdf8;
+  --topbar:48px;--tabs:36px;--status:22px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+}
+body.light-mode{
+  --bg:#f4f5f8;--panel:#ffffff;--panel2:#eef0f4;--border:#dcdfe6;
+  --text:#18181b;--muted:#64748b;--accent:#e63946;--accent2:#b91c1c;
+  --hover:#e2e8f0;--shadow:rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;height:100%;width:100%;
+  overflow:hidden;position:fixed;
+  overscroll-behavior:none;
+  background:var(--bg);color:var(--text);
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  font-size:14px;
+  -webkit-text-size-adjust:100%;
+}
+@supports(height:100dvh){html,body{height:100dvh}}
+body{touch-action:manipulation}
+button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;border:0;background:none}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;direction:ltr}
+
+.page-screen{
+  position:fixed;inset:0;
+  padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);
+  padding-left:var(--safe-left);padding-right:var(--safe-right);
+  background:var(--bg);display:none;flex-direction:column;
+  overflow:hidden;z-index:20;
+}
+.page-screen.active{display:flex}
+
+.btn-primary{
+  width:100%;padding:12px 16px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-weight:800;font-size:14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-secondary{
+  width:100%;padding:11px 14px;border-radius:11px;
+  background:var(--panel2);border:1px solid var(--border);
+  color:var(--text);font-weight:700;font-size:13.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-sm{
+  padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;
+  border:1px solid var(--border);background:var(--panel2);color:var(--text);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-sm.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-sm.ok{background:rgba(74,222,128,.15);border-color:var(--ok);color:var(--ok)}
+.btn-sm.warn{background:rgba(250,204,21,.15);border-color:var(--warn);color:var(--warn)}
+.btn-sm.danger{background:rgba(239,68,68,.15);border-color:var(--danger);color:var(--danger)}
+
+.portal-top{
+  height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 12px;background:var(--panel);border-bottom:2px solid var(--accent);z-index:25;
+}
+.portal-brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}
+.portal-brand .logo-txt{font-family:"Orbitron",sans-serif;letter-spacing:1px}
+.portal-brand .logo-txt span{color:var(--accent)}
+.portal-top-actions{display:flex;align-items:center;gap:6px;overflow-x:auto}
+.portal-top-actions::-webkit-scrollbar{height:0}
+.pill-stat{
+  padding:5px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);
+  font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.portal-body{flex:1;min-height:0;display:flex;overflow:hidden;position:relative}
+.quick-rail{
+  width:64px;flex:none;background:var(--panel);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;padding:8px 4px;gap:6px;overflow-y:auto;
+}
+@media(max-width:768px){.quick-rail{display:none}}
+.rail-btn{
+  width:48px;height:44px;border-radius:11px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:16px;color:var(--muted);
+}
+.rail-btn span{font-size:9px;font-weight:700}
+.rail-btn:hover,.rail-btn.active{background:var(--hover);color:var(--text)}
+.rail-btn.active{border-right:3px solid var(--accent);color:var(--accent)}
+
+.portal-main{flex:1;min-width:0;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.portal-container{max-width:1160px;margin:0 auto;padding-bottom:36px}
+
+#navDrawer{
+  right:0;width:min(310px,86vw);border-left:2px solid var(--accent);
+  transform:translateX(100%);box-shadow:-12px 0 35px var(--shadow);z-index:75;
+}
+#navDrawer.open{transform:translateX(0)}
+.nav-head{padding:14px 16px;background:linear-gradient(135deg,var(--panel2),var(--panel));border-bottom:1px solid var(--border)}
+.nav-head-row{display:flex;align-items:center;justify-content:space-between}
+.nav-slogan{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px}
+.nav-scroll{flex:1;overflow-y:auto;padding:8px 10px}
+.nav-sec-title{font-size:10.5px;font-weight:800;color:var(--accent);padding:10px 8px 4px}
+.nav-item{
+  width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:10px;font-size:13px;font-weight:700;color:var(--text);text-align:right;margin-bottom:2px;
+}
+.nav-item:hover,.nav-item.active{background:var(--hover);color:var(--accent)}
+.nav-item.active{border-right:3px solid var(--accent)}
+.nav-item .ni-ico{width:22px;text-align:center;font-size:15px}
+.nav-item .ni-badge{
+  margin-inline-start:auto;font-size:10px;padding:2px 7px;border-radius:99px;
+  background:var(--bg);border:1px solid var(--border);color:var(--muted);
+}
+.nav-foot{padding:10px 12px;border-top:1px solid var(--border);background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+
+.sec-banner{
+  background:linear-gradient(135deg,var(--panel),var(--panel2));
+  border:1px solid var(--border);border-right:4px solid var(--accent);
+  border-radius:14px;padding:16px;margin-bottom:16px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+}
+.sec-banner h2{margin:0 0 4px;font-size:18px;font-weight:800}
+.sec-banner p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px;position:relative}
+.card h3{margin:0 0 6px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px}
+.card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.stat-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.stat-card .sc-lbl{font-size:12px;color:var(--muted);font-weight:700}
+.stat-card .sc-val{font-size:22px;font-weight:900;margin-top:4px;font-family:"Orbitron",sans-serif}
+.stat-card .sc-ico{font-size:26px;opacity:.85}
+.tag-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800}
+.tag-free{background:rgba(74,222,128,.14);color:var(--ok);border:1px solid rgba(74,222,128,.35)}
+.tag-paid{background:rgba(250,204,21,.14);color:var(--warn);border:1px solid rgba(250,204,21,.35)}
+.tag-run{background:rgba(74,222,128,.14);color:var(--ok);border:1px solid rgba(74,222,128,.35)}
+.tag-boot{background:rgba(56,189,248,.16);color:var(--info);border:1px solid rgba(56,189,248,.45)}
+.tag-stop{background:rgba(139,139,139,.15);color:var(--muted);border:1px solid var(--border)}
+.tag-ban{background:rgba(239,68,68,.15);color:var(--danger);border:1px solid rgba(239,68,68,.35)}
+.tag-pro{background:rgba(168,85,247,.16);color:#c084fc;border:1px solid rgba(168,85,247,.4)}
+
+.countdown-banner{
+  background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(230,57,70,.12));
+  border:1px solid var(--info);border-radius:12px;padding:12px 14px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.countdown-num{
+  font-family:"Orbitron",sans-serif;font-size:20px;font-weight:900;color:var(--info);
+  background:rgba(0,0,0,.35);padding:4px 12px;border-radius:8px;
+}
+
+.table-wrap{width:100%;overflow-x:auto;background:var(--panel);border:1px solid var(--border);border-radius:13px;margin-bottom:16px}
+table.nx-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px}
+table.nx-table th{text-align:right;padding:11px 12px;background:var(--panel2);color:var(--muted);font-weight:800;border-bottom:1px solid var(--border)}
+table.nx-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.nx-table tr:last-child td{border-bottom:0}
+
+.console-box{
+  background:#05070a;color:#4ade80;border:1px solid #1e293b;border-radius:12px;
+  padding:12px;font-family:"JetBrains Mono",monospace;font-size:12px;
+  height:250px;overflow-y:auto;direction:ltr;text-align:left;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word;
+}
+.console-line-sys{color:#38bdf8}
+.console-line-err{color:#f87171}
+.console-line-cmd{color:#facc15}
+
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.choice-card{background:var(--panel2);border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;text-align:right}
+.choice-card.selected{border-color:var(--accent);background:rgba(230,57,70,.09)}
+.choice-card .cc-top{display:flex;align-items:center;justify-content:space-between;font-size:20px;margin-bottom:6px}
+.choice-card .cc-name{font-weight:800;font-size:13.5px}
+.choice-card .cc-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* Monaco Editor Layout */
+#app{
+  height:100%;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);
+  padding-left:var(--safe-left);padding-right:var(--safe-right);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#topbar{
+  height:var(--topbar);flex:none;display:flex;align-items:center;gap:6px;
+  padding:6px 8px;background:var(--panel);border-bottom:2px solid var(--accent);z-index:10;
+}
+.icon{
+  width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--text);font-size:17px;flex:none;
+}
+.icon.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}
+#title{flex:1;min-width:0;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;color:var(--muted)}
+#title b{color:var(--text);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dirty{color:var(--accent);font-size:16px}
+
+#tabs{
+  height:var(--tabs);flex:none;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;
+  background:var(--panel2);border-bottom:1px solid var(--border);direction:ltr;
+}
+#tabs::-webkit-scrollbar{height:0}
+.tab{
+  flex:none;display:flex;align-items:center;gap:7px;padding:0 11px;border-right:1px solid var(--border);
+  font-size:12px;color:var(--muted);background:var(--panel2);max-width:190px;cursor:pointer;white-space:nowrap;
+}
+.tab.active{color:var(--text);background:var(--bg);box-shadow:inset 0 -2px var(--accent)}
+.tab.dirty .name::after{content:" ●";color:var(--accent);font-size:14px}
+.tab .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.tab .x{color:var(--muted);font-size:14px;padding:0 4px;border-radius:4px}
+
+#work{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+#editor{flex:1;min-width:0;min-height:0;direction:ltr;position:relative}
+
+#status{
+  height:var(--status);flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 8px;font-size:10px;color:var(--muted);background:var(--panel2);direction:ltr;
+  font-family:"JetBrains Mono",monospace;overflow:hidden;white-space:nowrap;border-top:1px solid var(--border);
+}
+#status .grp{display:flex;gap:6px;align-items:center;min-width:0}
+#status .item{cursor:pointer;padding:2px 4px;border-radius:3px}
+#status .sep{color:var(--border)}
+
+#overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:55;display:none;
+  backdrop-filter:blur(3px);opacity:0;transition:opacity .22s;
+}
+#overlay.show{display:block;opacity:1}
+
+.drawer{
+  position:fixed;top:0;bottom:0;width:min(300px,86vw);background:var(--panel);z-index:60;
+  display:flex;flex-direction:column;transition:transform .26s cubic-bezier(.4,0,.2,1);
+  padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);
+}
+#explorer{right:0;border-left:2px solid var(--accent);transform:translateX(100%);box-shadow:-12px 0 35px var(--shadow)}
+#explorer.open{transform:translateX(0)}
+#outline{left:0;border-right:2px solid var(--accent);transform:translateX(-100%);box-shadow:12px 0 35px var(--shadow)}
+#outline.open{transform:translateX(0)}
+
+.drawerHead{
+  height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);font-weight:800;
+}
+.drawerHead .title{color:var(--text);font-size:12px}
+.drawerHead .actions{display:flex;gap:4px}
+.drawerHead .actions button{
+  width:28px;height:28px;border-radius:7px;border:1px solid var(--border);color:var(--muted);
+  font-size:13px;display:inline-flex;align-items:center;justify-content:center;
+}
+
+#tree{flex:1;overflow-y:auto;padding:6px 0}
+.treeItem{
+  display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:13px;color:var(--text);
+  cursor:pointer;white-space:nowrap;direction:rtl;min-height:36px;
+}
+.treeItem.active{background:var(--hover);border-right:3px solid var(--accent);padding-right:7px}
+.treeItem .ico{font-size:14px;width:18px;text-align:center;flex:none}
+.treeItem .nm{flex:1;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.treeItem .caret{font-size:9px;width:12px;text-align:center;color:var(--muted);flex:none}
+.treeChildren{padding-inline-start:14px}
+
+.drawerFooter{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--panel2)}
+.linkBtn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 12px;
+  border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);
+  font-size:13px;font-weight:700;text-decoration:none;
+}
+.linkBtn .lb-sub{font-size:11px;color:var(--muted);direction:ltr}
+
+#outlineList{flex:1;overflow-y:auto;padding:6px 0}
+.outItem{
+  padding:8px 12px;font-size:12px;color:var(--text);cursor:pointer;font-family:"JetBrains Mono",monospace;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;
+  min-height:34px;display:flex;align-items:center;gap:6px;
+}
+.outItem .oico{color:var(--accent);font-size:11px}
+.outItem.level2{padding-left:24px}
+.outItem.level3{padding-left:36px;font-size:11px;color:var(--muted)}
+.outlineEmpty{padding:24px 16px;text-align:center;color:var(--muted);font-size:12px}
+
+.modal{
+  position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal.show{display:flex}
+.box{
+  width:100%;max-width:460px;background:var(--panel);border:2px solid var(--accent);
+  border-radius:15px;overflow:hidden;box-shadow:0 20px 60px #000;max-height:86dvh;display:flex;flex-direction:column;
+}
+.boxHead{padding:14px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;font-size:14px}
+.boxBody{padding:16px;overflow-y:auto;flex:1}
+.boxActions{display:flex;gap:8px;padding:0 16px 16px}
+.boxActions button{flex:1;padding:12px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:600;font-size:14px}
+.boxActions .ok{background:var(--accent);border:0;color:#fff}
+.boxActions .danger{background:var(--danger);border:0;color:#fff}
+
+.input,.select,.textarea{width:100%;padding:11px 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;outline:none;font-size:14px}
+.label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.row{margin-bottom:12px}
+
+#cmdCenter{
+  position:fixed;z-index:150;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);
+  width:min(560px,94vw);max-height:80dvh;background:var(--panel);border:1px solid var(--accent);
+  border-radius:14px;display:none;flex-direction:column;overflow:hidden;opacity:0;transition:.18s;
+}
+#cmdCenter.show{display:flex;opacity:1;transform:translate(-50%,-50%) scale(1)}
+.cmdHead{padding:12px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;font-size:12px;text-align:center;font-family:"JetBrains Mono",monospace}
+.cmdSearch{width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;font-size:14px}
+.cmdList{overflow-y:auto;max-height:60dvh}
+.cmdItem{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);cursor:pointer;min-height:46px}
+.cmdItem.sel{background:var(--hover);border-right:3px solid var(--accent);padding-right:13px}
+.cmdItem .key{margin-inline-start:auto;font-size:10px;color:var(--muted);font-family:"JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--border);padding:2px 6px;border-radius:4px}
+.cmdItem .num{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--border);border-radius:4px;font-size:10px;color:var(--accent);font-family:monospace}
+.cmdGroup{padding:6px 16px;font-size:10px;color:var(--accent);font-weight:800;background:var(--panel2);border-bottom:1px solid var(--border)}
+
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:120;background:var(--panel);
+  border-top:2px solid var(--accent);border-radius:18px 18px 0 0;transform:translateY(100%);
+  transition:transform .28s cubic-bezier(.4,0,.2,1);max-height:75dvh;display:flex;flex-direction:column;
+}
+#sheet.show{transform:translateY(0)}
+.sheetHead{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:13px}
+.sheetBody{overflow-y:auto;padding:6px 0 24px;flex:1}
+.sheetItem{display:flex;align-items:center;gap:12px;padding:14px 18px;font-size:14px;cursor:pointer;border-bottom:1px solid var(--border);min-height:50px}
+.sheetItem.danger{color:var(--danger)}
+.sheetItem .ico{font-size:17px;width:22px;text-align:center}
+
+#toast{
+  position:fixed;z-index:250;bottom:calc(28px + var(--safe-bottom));left:50%;transform:translate(-50%,20px);
+  opacity:0;pointer-events:none;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;padding:10px 20px;border-radius:22px;font-size:12.5px;font-weight:700;transition:.24s;
+  white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.ok{background:linear-gradient(135deg,#16a34a,#15803d)}
+#toast.warn{background:linear-gradient(135deg,#eab308,#ca8a04)}
+#toast.err{background:linear-gradient(135deg,#dc2626,#991b1b)}
+
+#findBar{
+  position:fixed;z-index:32;top:calc(var(--safe-top) + var(--topbar) + var(--tabs) + 8px);
+  right:calc(8px + var(--safe-right));left:calc(8px + var(--safe-left));
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:8px;display:none;flex-direction:column;gap:6px;
+}
+#findBar.show{display:flex}
+#findBar .fr-row{display:flex;align-items:center;gap:5px}
+#findBar input{flex:1;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:7px;outline:none;font-size:13px;color:var(--text)}
+#findBar button{padding:8px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:12px;cursor:pointer}
+#findBar .fr-info{font-size:11px;color:var(--muted);padding:0 6px;min-width:50px;text-align:center;font-family:monospace}
+#findBar button.active{background:var(--accent);color:#fff}
+
+.searchResults{max-height:46dvh;overflow-y:auto}
+.srFile{padding:8px 12px 4px;font-size:11px;color:var(--accent);font-weight:700;background:var(--panel2);border-top:1px solid var(--border);direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace}
+.srItem{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border);cursor:pointer;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;display:flex;gap:8px}
+.srLine{color:var(--muted);font-size:11px;min-width:30px;text-align:right}
+.srText{color:var(--text);word-break:break-all;flex:1}
+.srText mark{background:var(--accent);color:#fff;padding:0 2px;border-radius:2px}
+
+#loader{
+  position:fixed;inset:0;z-index:300;overflow:hidden;background:#030507;
+  font-family:"Orbitron",Arial,sans-serif;color:#fff;transition:opacity .5s ease;
+}
+#loader.hidden{opacity:0;pointer-events:none}
+#loader .wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#loader .center{text-align:center;z-index:2}
+#loader .logo{font-size:clamp(30px,8vw,64px);font-weight:900;letter-spacing:10px}
+#loader .logo span{color:#00d9ff}
+#loader .bar{width:210px;height:3px;background:rgba(255,255,255,.1);margin:14px auto 0;overflow:hidden;border-radius:9px}
+#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00d9ff,#0077ff,#ff2d55);transition:width .18s ease-out}
+#loader .pct{font-size:10px;letter-spacing:2px;color:#00d9ff;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="wrap">
+    <div class="center">
+      <div class="logo">NE<span>X</span>US</div>
+      <div class="bar"><i id="loaderBar"></i></div>
+      <div class="pct" id="loaderPct">0%</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== المنصة المتكاملة ==================== -->
+<section id="viewPortal" class="page-screen active">
+  <header class="portal-top">
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="icon" id="navMenuBtn" title="القائمة الجانبية">☰</button>
+      <div class="portal-brand">
+        <span class="logo-txt">NE<span>X</span>US VPS</span>
+      </div>
+    </div>
+
+    <div class="portal-top-actions">
+      <button class="btn-sm" onclick="navigatePortal('home')">🏠 الرئيسية</button>
+      <button class="btn-sm acc" onclick="openQuickNewServerModal()">➕ سيرفر جديد</button>
+      <button class="btn-sm" onclick="openCodeEditorScreen()">✏️ محرر الأكواد</button>
+      <button class="btn-sm danger" onclick="openDeleteServerByNameModal()">🗑️ حذف سيرفر</button>
+      <button class="btn-sm" id="topAdminBtn" style="display:none" onclick="location.href='/admin'">🛡️ لوحة الأدمن</button>
+      <span class="pill-stat" id="topUserPill">👤 ...</span>
+      <span class="pill-stat" id="topDaysPill">⏳ ...</span>
+      <button class="icon" id="themeToggleBtn" title="تبديل السمة">🌓</button>
+      <button class="btn-sm" onclick="location.href='/logout'">🚪 خروج</button>
+    </div>
+  </header>
+
+  <div class="portal-body">
+    <nav class="quick-rail">
+      <button class="rail-btn active" data-sec="home" onclick="navigatePortal('home')" title="الرئيسية">🏠<span>الرئيسية</span></button>
+      <button class="rail-btn" data-sec="dashboard" onclick="navigatePortal('dashboard')" title="لوحة تحكم">📊<span>لوحة</span></button>
+      <button class="rail-btn" data-sec="servers" onclick="navigatePortal('servers')" title="خوادمك">🖥️<span>خوادمك</span></button>
+      <button class="rail-btn" data-sec="create-server" onclick="navigatePortal('create-server')" title="إنشاء خادم">➕<span>إنشاء</span></button>
+      <button class="rail-btn" data-sec="console" onclick="navigatePortal('console')" title="الكونسول والملفات">📟<span>الكونسول</span></button>
+      <button class="rail-btn" data-sec="services" onclick="navigatePortal('services')" title="الخدمات">🛒<span>الخدمات</span></button>
+      <button class="rail-btn" data-sec="support" onclick="navigatePortal('support')" title="الدعم الفني">🛟<span>الدعم</span></button>
+    </nav>
+
+    <main class="portal-main" id="portalMain">
+      <div class="portal-container" id="portalContent"></div>
+    </main>
+  </div>
+</section>
+
+<!-- القائمة الجانبية المنزلقة -->
+<aside id="navDrawer" class="drawer">
+  <div class="nav-head">
+    <div class="nav-head-row">
+      <span style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px">NEXUS <span style="color:var(--accent)">VPS</span></span>
+      <span style="color:var(--accent);font-size:14px">✦</span>
+    </div>
+    <div class="nav-slogan">نستضيف أحلامك · <span id="drawerUserBadge" class="mono" style="color:var(--text)">user</span></div>
+  </div>
+
+  <div class="nav-scroll">
+    <div class="nav-sec-title">التنقل الرئيسي</div>
+    <button class="nav-item" data-nav="home" onclick="navigatePortal('home');closeAllDrawers()"><span class="ni-ico">🏠</span><span>الرئيسية</span></button>
+    <button class="nav-item" data-nav="dashboard" onclick="navigatePortal('dashboard');closeAllDrawers()"><span class="ni-ico">📊</span><span>لوحة تحكم</span></button>
+    <button class="nav-item" data-nav="servers" onclick="navigatePortal('servers');closeAllDrawers()"><span class="ni-ico">🖥️</span><span>خوادمك</span><span class="ni-badge" id="drawerSrvCount">0</span></button>
+    <button class="nav-item" data-nav="create-server" onclick="navigatePortal('create-server');closeAllDrawers()"><span class="ni-ico">➕</span><span>إنشاء خادم</span></button>
+    <button class="nav-item" data-nav="console" onclick="navigatePortal('console');closeAllDrawers()"><span class="ni-ico">📟</span><span>الكونسول والملفات</span></button>
+    <button class="nav-item" onclick="closeAllDrawers();openCodeEditorScreen()"><span class="ni-ico">✏️</span><span>محرر الأكواد (Monaco)</span></button>
+    <button class="nav-item" data-nav="services" onclick="navigatePortal('services');closeAllDrawers()"><span class="ni-ico">🛒</span><span>الخدمات والقوالب</span></button>
+    <button class="nav-item" data-nav="support" onclick="navigatePortal('support');closeAllDrawers()"><span class="ni-ico">🛟</span><span>الدعم الفني</span></button>
+    <button class="nav-item" id="drawerAdminItem" style="display:none" onclick="location.href='/admin'"><span class="ni-ico">🛡️</span><span>لوحة الأدمن</span></button>
+  </div>
+
+  <div class="nav-foot">
+    <button class="btn-secondary" onclick="toggleDayNightTheme()">🌓 تبديل السمة الفاتحة / الداكنة</button>
+    <div style="text-align:center;font-size:11px;color:var(--muted)">© 2026 NEXUS VPS</div>
+  </div>
+</aside>
+
+<!-- ==================== شاشة محرر الأكواد (Monaco Editor) ==================== -->
+<section id="viewEditor" class="page-screen">
+  <div id="app">
+    <div id="topbar">
+      <button class="icon" id="backToPortalBtn" title="العودة للوحة التحكم">🏠</button>
+      <button class="icon" id="filesBtn" title="المستكشف (Ctrl+B)">📁</button>
+      <button class="icon" id="findBtn" title="بحث (Ctrl+F)">🔍</button>
+      <div id="title"><b id="fname">جاري التحميل...</b></div>
+      <button class="icon" id="outlineBtn" title="بنية الكود">🧭</button>
+      <button class="icon" id="moreBtn" title="الأوامر (Ctrl+Shift+P)">⋮</button>
+      <button class="icon primary" id="saveBtn" title="حفظ (Ctrl+S)">💾</button>
+    </div>
+
+    <div id="tabs"></div>
+
+    <div id="work">
+      <div id="editor"></div>
+    </div>
+
+    <div id="status">
+      <div class="grp">
+        <span id="statPos" class="item" title="الانتقال إلى سطر">Ln 1, Col 1</span>
+        <span class="sep">|</span>
+        <span id="statSel" class="item" style="display:none"></span>
+      </div>
+      <div class="grp">
+        <span id="statIndent" class="item" title="تغيير المسافة البادئة">Spaces: 4</span>
+        <span class="sep">|</span>
+        <span id="statEol" class="item" title="نهاية السطر">LF</span>
+        <span class="sep">|</span>
+        <span id="statLang" class="item">PYTHON</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="findBar">
+  <div class="fr-row">
+    <input id="findInput" placeholder="بحث..." autocomplete="off" spellcheck="false">
+    <button id="findCase" title="حساسية الحروف">Aa</button>
+    <button id="findRegex" title="تعبير نمطي">.*</button>
+    <span class="fr-info" id="findInfo">0/0</span>
+    <button id="findPrev" title="السابق">▲</button>
+    <button id="findNext" title="التالي">▼</button>
+    <button id="findClose" title="إغلاق">✕</button>
+  </div>
+  <div class="fr-row">
+    <input id="replaceInput" placeholder="استبدال بـ..." autocomplete="off" spellcheck="false">
+    <button id="replaceOne">استبدال</button>
+    <button id="replaceAll">الكل</button>
+  </div>
+</div>
+
+<div id="overlay"></div>
+
+<aside id="explorer" class="drawer">
+  <div class="drawerHead">
+    <span class="title">📁 المستكشف</span>
+    <div class="actions">
+      <button id="newFileBtn" title="ملف جديد">+</button>
+      <button id="newFolderBtn" title="مجلد جديد">📂</button>
+      <button id="importBtn" title="استيراد ملفات أو ZIP">📥</button>
+      <button id="exportBtn" title="تصدير ZIP">📦</button>
+    </div>
+  </div>
+  <div id="tree"></div>
+  <div class="drawerFooter">
+    <a class="linkBtn" href="https://t.me/Y_20_20" target="_blank" rel="noopener">
+      <span>🤖</span><span>بوت الاستضافة</span><span class="lb-sub">@Y_20_20</span>
+    </a>
+    <a class="linkBtn" href="https://t.me/Aehabbb" target="_blank" rel="noopener">
+      <span>📢</span><span>قناة التحديثات</span><span class="lb-sub">@Aehabbb</span>
+    </a>
+  </div>
+</aside>
+
+<aside id="outline" class="drawer">
+  <div class="drawerHead">
+    <span class="title">🧭 بنية الكود</span>
+    <div class="actions">
+      <button id="outlineRefresh" title="تحديث">↻</button>
+      <button id="outlineClose" title="إغلاق">✕</button>
+    </div>
+  </div>
+  <div id="outlineList"></div>
+</aside>
+
+<div id="cmdCenter">
+  <div class="cmdHead">COMMAND CENTER</div>
+  <input class="cmdSearch" id="cmdInput" placeholder="اكتب للبحث عن أمر أو ملف..." autocomplete="off">
+  <div class="cmdList" id="cmdList"></div>
+</div>
+
+<div id="sheet">
+  <div class="sheetHead">
+    <span id="sheetTitle">خيارات</span>
+    <button id="sheetClose" style="padding:4px 10px;font-size:18px;color:var(--muted)">✕</button>
+  </div>
+  <div class="sheetBody" id="sheetBody"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="boxHead" id="modalTitle"></div>
+    <div class="boxBody" id="modalBody"></div>
+    <div class="boxActions" id="modalActions"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="fileImporter" multiple hidden>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+let toastTimer;
+const toast = (m, type = "") => {
+  const el = $("#toast");
+  el.textContent = m;
+  el.className = "show " + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+};
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+async function apiJson(url, method = "GET", body = null) {
+  const opts = { method, headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" } };
+  if (body !== null) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    location.href = "/login";
+    throw new Error("Unauthorized");
+  }
+  return data;
+}
+
+function openModal({ title, html, actions }) {
+  $("#modalTitle").innerHTML = title;
+  $("#modalBody").innerHTML = html;
+  const act = $("#modalActions");
+  act.innerHTML = "";
+  actions.forEach(a => {
+    const b = document.createElement("button");
+    b.className = a.cls || "";
+    b.textContent = a.text;
+    b.onclick = () => { if (a.onClick) a.onClick(closeModal); else closeModal(); };
+    act.appendChild(b);
+  });
+  $("#modal").classList.add("show");
+  const firstInput = $("#modalBody").querySelector("input,textarea,select");
+  if (firstInput) setTimeout(() => firstInput.focus(), 100);
+}
+function closeModal() { $("#modal").classList.remove("show"); }
+$("#modal").onclick = e => { if (e.target === $("#modal")) closeModal(); };
+
+function askInput({ title, label, value = "", placeholder = "", okText = "تأكيد" }) {
+  return new Promise(resolve => {
+    openModal({
+      title,
+      html: `<div class="row"><label class="label">${label}</label><input class="input" id="m_in" value="${escapeHtml(value)}" placeholder="${escapeHtml(placeholder)}"></div>`,
+      actions: [
+        { text: "إلغاء", onClick: c => { c(); resolve(null); } },
+        { text: okText, cls: "ok", onClick: c => { const v = $("#m_in").value; c(); resolve(v); } }
+      ]
+    });
+    const inp = $("#m_in");
+    inp.select();
+    inp.onkeydown = e => {
+      if (e.key === "Enter") { e.preventDefault(); const v = inp.value; closeModal(); resolve(v); }
+      if (e.key === "Escape") { closeModal(); resolve(null); }
+    };
+  });
+}
+
+function askConfirm({ title, message, okText = "تأكيد", danger = false }) {
+  return new Promise(resolve => {
+    openModal({
+      title,
+      html: `<p style="margin:0;line-height:1.7">${message}</p>`,
+      actions: [
+        { text: "إلغاء", onClick: c => { c(); resolve(false); } },
+        { text: okText, cls: danger ? "danger" : "ok", onClick: c => { c(); resolve(true); } }
+      ]
+    });
+  });
+}
+
+function openSheet(title, items) {
+  $("#sheetTitle").textContent = title;
+  const body = $("#sheetBody");
+  body.innerHTML = "";
+  items.forEach(item => {
+    if (item.sep) {
+      const hr = document.createElement("div");
+      hr.style.cssText = "height:6px;background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border)";
+      body.appendChild(hr);
+      return;
+    }
+    const d = document.createElement("div");
+    d.className = "sheetItem" + (item.danger ? " danger" : "");
+    d.innerHTML = `<span class="ico">${item.ico || "•"}</span><span>${item.text}</span>`;
+    d.onclick = () => { closeSheet(); item.onClick && item.onClick(); };
+    body.appendChild(d);
+  });
+  $("#overlay").classList.add("show");
+  $("#sheet").classList.add("show");
+}
+function closeSheet() {
+  $("#sheet").classList.remove("show");
+  if (!$("#explorer").classList.contains("open") && !$("#outline").classList.contains("open") && !$("#navDrawer").classList.contains("open") && !$("#cmdCenter").classList.contains("show")) {
+    $("#overlay").classList.remove("show");
+  }
+}
+$("#sheetClose").onclick = closeSheet;
+
+function closeAllDrawers() {
+  $("#explorer").classList.remove("open");
+  $("#outline").classList.remove("open");
+  $("#navDrawer").classList.remove("open");
+  $("#cmdCenter").classList.remove("show");
+  $("#sheet").classList.remove("show");
+  $("#overlay").classList.remove("show");
+}
+$("#overlay").onclick = closeAllDrawers;
+
+function openDrawer(id) {
+  const target = $(id);
+  const isOpen = target.classList.contains("open");
+  closeAllDrawers();
+  if (!isOpen) {
+    target.classList.add("open");
+    $("#overlay").classList.add("show");
+  }
+}
+
+$("#navMenuBtn").onclick = () => openDrawer("#navDrawer");
+$("#filesBtn").onclick = () => openDrawer("#explorer");
+$("#outlineBtn").onclick = () => { updateOutline(); openDrawer("#outline"); };
+$("#outlineClose").onclick = closeAllDrawers;
+$("#outlineRefresh").onclick = () => { updateOutline(); toast("تم تحديث البنية"); };
+
+/* ==================== حالة المنصة المرتبطة بالسيرفر ==================== */
+const portalState = {
+  user: { username: "", is_admin: false, days_left: "—", servers_used: 0, servers_limit: 1 },
+  servers: [],
+  activeSection: "home",
+  selectedKey: "",
+  currentSubPath: "",
+  currentStats: { status: "Offline", cpu: "0%", mem: "0 MB", logs: "", ip: "" },
+  bootCountdowns: {} // key -> { remaining, timerId }
+};
+
+function getSelectedServer() {
+  if (!portalState.servers.length) return null;
+  let srv = portalState.servers.find(s => s.key === portalState.selectedKey);
+  if (!srv) {
+    srv = portalState.servers[0];
+    portalState.selectedKey = srv.key;
+  }
+  return srv;
+}
+
+function startBootCountdown(key, seconds = 6) {
+  if (portalState.bootCountdowns[key]?.timerId) {
+    clearInterval(portalState.bootCountdowns[key].timerId);
+  }
+  let rem = Math.max(3, parseInt(seconds || 6, 10));
+  portalState.bootCountdowns[key] = { remaining: rem, timerId: null };
+  updateCountdownBadge(key);
+
+  portalState.bootCountdowns[key].timerId = setInterval(async () => {
+    rem -= 1;
+    if (rem > 0) {
+      portalState.bootCountdowns[key].remaining = rem;
+      updateCountdownBadge(key);
+    } else {
+      clearInterval(portalState.bootCountdowns[key].timerId);
+      delete portalState.bootCountdowns[key];
+      await refreshServerStats(key);
+      if (portalState.activeSection === "console" || portalState.activeSection === "servers" || portalState.activeSection === "dashboard") {
+        navigatePortal(portalState.activeSection);
+      }
+    }
+  }, 1000);
+}
+
+function updateCountdownBadge(key) {
+  const cd = portalState.bootCountdowns[key];
+  const el = document.getElementById(`cdNum_${CSS.escape(key)}`);
+  if (el && cd) el.textContent = `${cd.remaining}s`;
+}
+
+async function refreshUserAndServers() {
+  const [uRes, sRes] = await Promise.all([
+    apiJson("/api/user/info").catch(() => ({ success: false })),
+    apiJson("/servers").catch(() => ({ success: false, servers: [] }))
+  ]);
+  if (uRes && uRes.success) {
+    portalState.user = uRes;
+    $("#topUserPill").textContent = `👤 ${uRes.username}`;
+    $("#topDaysPill").textContent = `⏳ ${uRes.days_left} يوم`;
+    $("#drawerUserBadge").textContent = uRes.username;
+    $("#topAdminBtn").style.display = uRes.is_admin ? "inline-flex" : "none";
+    $("#drawerAdminItem").style.display = uRes.is_admin ? "flex" : "none";
+  }
+  if (sRes && sRes.success) {
+    portalState.servers = sRes.servers || [];
+    $("#drawerSrvCount").textContent = portalState.servers.length;
+    if (portalState.servers.length && !portalState.servers.some(x => x.key === portalState.selectedKey)) {
+      portalState.selectedKey = portalState.servers[0].key;
+    }
+  }
+}
+
+async function refreshServerStats(key) {
+  if (!key) return;
+  const st = await apiJson(`/server/stats/${encodeURIComponent(key)}`).catch(() => null);
+  if (st && !st.message) {
+    portalState.currentStats = st;
+    const srv = portalState.servers.find(x => x.key === key);
+    if (srv) srv.status = st.status;
+  }
+}
+
+function showPageScreen(screenId) {
+  $$(".page-screen").forEach(el => el.classList.remove("active"));
+  $(screenId)?.classList.add("active");
+}
+
+function toggleDayNightTheme() {
+  document.body.classList.toggle("light-mode");
+  toast(document.body.classList.contains("light-mode") ? "تم تفعيل السمة الفاتحة ☀️" : "تم تفعيل السمة الداكنة 🌙");
+}
+$("#themeToggleBtn").onclick = toggleDayNightTheme;
+
+function renderStatusBadge(status, key) {
+  if (portalState.bootCountdowns[key]) {
+    return `<span class="tag-pill tag-boot">⏳ تشغيل البوت (<span id="cdNum_${escapeHtml(key)}">${portalState.bootCountdowns[key].remaining}s</span>)</span>`;
+  }
+  if (status === "Running") return `<span class="tag-pill tag-run">● قيد التشغيل</span>`;
+  if (status === "Installing" || status === "Starting") return `<span class="tag-pill tag-boot">⏳ ${escapeHtml(status)}</span>`;
+  if (status === "Banned") return `<span class="tag-pill tag-ban">⛔ محظور</span>`;
+  return `<span class="tag-pill tag-stop">⏹ متوقف</span>`;
+}
+
+async function navigatePortal(section) {
+  portalState.activeSection = section;
+  $$(".rail-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === section));
+  $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.nav === section));
+
+  await refreshUserAndServers();
+  const srv = getSelectedServer();
+  if (srv && section === "console") {
+    await refreshServerStats(srv.key);
+  }
+
+  const box = $("#portalContent");
+  if (section === "home") box.innerHTML = renderHomeHtml();
+  else if (section === "dashboard") box.innerHTML = renderDashboardHtml();
+  else if (section === "servers") box.innerHTML = renderServersHtml();
+  else if (section === "create-server") box.innerHTML = renderCreateServerHtml();
+  else if (section === "console") box.innerHTML = await renderConsoleHtml();
+  else if (section === "services") box.innerHTML = renderServicesHtml();
+  else if (section === "support") box.innerHTML = renderSupportHtml();
+  else box.innerHTML = renderHomeHtml();
+}
+
+function renderHomeHtml() {
+  const u = portalState.user;
+  return `
+    <div class="sec-banner">
+      <div>
+        <h2>مرحبًا بك، ${escapeHtml(u.username || "المستخدم")} 👋</h2>
+        <p>إدارة السيرفرات، الملفات، السجلات، والعدّاد التنازلي للتشغيل مع التثبيت التلقائي للمكاتب.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ إنشاء سيرفر</button>
+        <button class="btn-sm" onclick="navigatePortal('console')">📟 الكونسول والملفات</button>
+        <button class="btn-sm" onclick="openCodeEditorScreen()">✏️ محرر الأكواد</button>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-card"><div><div class="sc-lbl">سيرفراتك</div><div class="sc-val">${portalState.servers.length} / ${u.servers_limit >= 999999 ? "∞" : u.servers_limit}</div></div><div class="sc-ico">🖥️</div></div>
+      <div class="stat-card"><div><div class="sc-lbl">الأيام المتبقية</div><div class="sc-val">${escapeHtml(u.days_left)}</div></div><div class="sc-ico">⏳</div></div>
+      <div class="stat-card"><div><div class="sc-lbl">النوع</div><div class="sc-val" style="font-size:16px">${u.is_admin ? "🛡️ Admin" : "👤 User"}</div></div><div class="sc-ico">⚡</div></div>
+      <div class="stat-card"><div><div class="sc-lbl">المحرر</div><div class="sc-val" style="font-size:16px">Monaco</div></div><div class="sc-ico">✏️</div></div>
+    </div>
+  `;
+}
+
+function renderDashboardHtml() {
+  return `
+    <div class="sec-banner">
+      <div><h2>📊 لوحة تحكم السيرفرات</h2><p>نظرة سريعة على جميع السيرفرات المرتبطة بحسابك.</p></div>
+      <button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ سيرفر جديد</button>
+    </div>
+    <div class="grid-2">
+      ${portalState.servers.length ? portalState.servers.map(s => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">🖥️ ${escapeHtml(s.title)}</h3>
+            ${renderStatusBadge(s.status, s.key)}
+          </div>
+          <p class="mono" style="font-size:11px;margin-bottom:10px">📁 ${escapeHtml(s.folder)} · 💿 ${escapeHtml(s.startup_file || "غير محدد")}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm acc" onclick="selectServerAndOpenConsole('${escapeHtml(s.key)}')">📟 الكونسول</button>
+            <button class="btn-sm ok" onclick="doServerAction('${escapeHtml(s.key)}','start')">▶ تشغيل</button>
+            <button class="btn-sm" onclick="doServerAction('${escapeHtml(s.key)}','stop')">⏹ إيقاف</button>
+          </div>
+        </div>
+      `).join("") : `<div class="card"><p>لا توجد سيرفرات حالياً.</p></div>`}
+    </div>
+  `;
+}
+
+function renderServersHtml() {
+  return `
+    <div class="sec-banner">
+      <div><h2>🖥️ قائمة السيرفرات</h2><p>تحكم كامل بالسيرفرات أو افتح الكونسول ومحرر الأكواد.</p></div>
+      <button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ إضافة سيرفر</button>
+    </div>
+    <div class="grid-2">
+      ${portalState.servers.length ? portalState.servers.map(s => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">🖥️ ${escapeHtml(s.title)}</h3>
+            ${renderStatusBadge(s.status, s.key)}
+          </div>
+          <p class="mono" style="font-size:11px;margin-bottom:10px">${escapeHtml(s.subtitle || "")} · الملف الرئيسي: ${escapeHtml(s.startup_file || "—")}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm acc" onclick="selectServerAndOpenConsole('${escapeHtml(s.key)}')">📟 الكونسول والملفات</button>
+            <button class="btn-sm ok" onclick="doServerAction('${escapeHtml(s.key)}','start')">▶ تشغيل</button>
+            <button class="btn-sm warn" onclick="doServerAction('${escapeHtml(s.key)}','restart')">🔄 إعادة تشغيل</button>
+            <button class="btn-sm" onclick="doServerAction('${escapeHtml(s.key)}','stop')">⏹ إيقاف</button>
+            <button class="btn-sm danger" onclick="deleteServerByKey('${escapeHtml(s.key)}')">🗑️ حذف</button>
+          </div>
+        </div>
+      `).join("") : `<div class="card"><p>لا توجد سيرفرات بعد.</p></div>`}
+    </div>
+  `;
+}
+
+function renderCreateServerHtml() {
+  return `
+    <div class="sec-banner">
+      <div><h2>➕ إنشاء سيرفر جديد</h2><p>أدخل اسم السيرفر ليتم إنشاؤه مباشرة على السيرفر.</p></div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <label class="label">اسم السيرفر</label>
+        <input class="input mono" id="newSrvName" placeholder="my-telegram-bot">
+      </div>
+      <div class="row">
+        <label class="label">عدّاد التشغيل المبدئي (بالثواني)</label>
+        <input class="input mono" id="newSrvCd" type="number" min="3" max="30" value="6">
+      </div>
+      <button class="btn-primary" onclick="submitCreateServer()">🚀 إنشاء السيرفر</button>
+    </div>
+  `;
+}
+
+async function submitCreateServer() {
+  const name = ($("#newSrvName")?.value || "").trim();
+  const cd = parseInt($("#newSrvCd")?.value || "6", 10) || 6;
+  if (!name) return toast("أدخل اسم السيرفر", "err");
+  const res = await apiJson("/add", "POST", { name });
+  if (!res.success) return toast(res.message || "فشل إنشاء السيرفر", "err");
+  portalState.servers = res.servers || [];
+  if (portalState.servers.length) {
+    const created = portalState.servers.find(s => s.title === name) || portalState.servers[portalState.servers.length - 1];
+    portalState.selectedKey = created.key;
+    portalState.bootCountdowns[created.key] = { remaining: cd, timerId: null };
+  }
+  toast("تم إنشاء السيرفر بنجاح ✅", "ok");
+  navigatePortal("console");
+}
+
+function openQuickNewServerModal() {
+  openModal({
+    title: "➕ إنشاء سيرفر جديد",
+    html: `<div class="row"><label class="label">اسم السيرفر</label><input class="input mono" id="qmName" placeholder="bot-server"></div>`,
+    actions: [
+      { text: "إلغاء" },
+      {
+        text: "إنشاء", cls: "ok", onClick: async c => {
+          const name = $("#qmName").value.trim();
+          if (!name) return toast("الاسم مطلوب", "err");
+          c();
+          const res = await apiJson("/add", "POST", { name });
+          if (!res.success) return toast(res.message || "فشل الإنشاء", "err");
+          toast("تم إنشاء السيرفر ✅", "ok");
+          navigatePortal("servers");
+        }
+      }
+    ]
+  });
+}
+
+async function selectServerAndOpenConsole(key) {
+  portalState.selectedKey = key;
+  portalState.currentSubPath = "";
+  navigatePortal("console");
+}
+
+async function renderConsoleHtml() {
+  const srv = getSelectedServer();
+  if (!srv) {
+    return `<div class="sec-banner"><div><h2>📟 الكونسول والملفات</h2><p>لا يوجد سيرفر محدد.</p></div><button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ إنشاء سيرفر</button></div>`;
+  }
+  const st = portalState.currentStats;
+  const fList = await apiJson(`/files/list/${encodeURIComponent(srv.key)}?path=${encodeURIComponent(portalState.currentSubPath)}`).catch(() => ({ dirs: [], files: [] }));
+  const cd = portalState.bootCountdowns[srv.key];
+
+  return `
+    <div class="sec-banner">
+      <div>
+        <h2>📟 الكونسول والملفات — ${escapeHtml(srv.title)}</h2>
+        <p class="mono" style="font-size:11.5px">Key: ${escapeHtml(srv.key)} · IP: ${escapeHtml(st.ip || "—")}</p>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <select class="select mono" style="width:auto;padding:7px 10px" onchange="selectServerAndOpenConsole(this.value)">
+          ${portalState.servers.map(x => `<option value="${escapeHtml(x.key)}" ${x.key === srv.key ? "selected" : ""}>${escapeHtml(x.title)}</option>`).join("")}
+        </select>
+        <button class="btn-sm acc" onclick="openServerInMonaco('${escapeHtml(srv.key)}')">✏️ محرر الأكواد</button>
+      </div>
+    </div>
+
+    ${cd ? `
+      <div class="countdown-banner">
+        <div><b>⏳ عدّاد تشغيل البوت...</b><div style="font-size:12px;color:var(--muted)">جاري تجهيز العملية وتشغيل الملف الرئيسي.</div></div>
+        <div class="countdown-num" id="cdNum_${escapeHtml(srv.key)}">${cd.remaining}s</div>
+      </div>
+    ` : ""}
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-sm ok" onclick="doServerAction('${escapeHtml(srv.key)}','start')">▶ تشغيل</button>
+          <button class="btn-sm warn" onclick="doServerAction('${escapeHtml(srv.key)}','restart')">🔄 إعادة تشغيل</button>
+          <button class="btn-sm" onclick="doServerAction('${escapeHtml(srv.key)}','stop')">⏹ إيقاف</button>
+          <button class="btn-sm" onclick="setStartupFileModal('${escapeHtml(srv.key)}','${escapeHtml(srv.startup_file || "")}')">💿 تعيين الملف الرئيسي (${escapeHtml(srv.startup_file || "غير محدد")})</button>
+          <button class="btn-sm danger" onclick="deleteServerByKey('${escapeHtml(srv.key)}')">🗑️ حذف السيرفر</button>
+        </div>
+        ${renderStatusBadge(st.status || srv.status, srv.key)}
+      </div>
+      <div class="grid-3" style="margin-bottom:0">
+        <div class="stat-card"><div><div class="sc-lbl">CPU</div><div class="sc-val" style="font-size:15px">${escapeHtml(st.cpu || "0%")}</div></div><div>⚙️</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">RAM</div><div class="sc-val" style="font-size:15px">${escapeHtml(st.mem || "0 MB")}</div></div><div>🧠</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">Startup</div><div class="sc-val mono" style="font-size:13px">${escapeHtml(srv.startup_file || "—")}</div></div><div>📄</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">📟 سجل التشغيل المباشر (server.log)</h3>
+        <button class="btn-sm" onclick="navigatePortal('console')">🔄 تحديث السجل</button>
+      </div>
+      <div class="console-box">${escapeHtml(st.logs || "لا توجد سجلات بعد.")}</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0">📁 ملفات السيرفر <span class="mono" style="font-size:11px;color:var(--muted)">/${escapeHtml(portalState.currentSubPath)}</span></h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${portalState.currentSubPath ? `<button class="btn-sm" onclick="goUpSubPath()">⬅ رجوع</button>` : ""}
+          <button class="btn-sm" onclick="createSrvFolderApi('${escapeHtml(srv.key)}')">📁 مجلد جديد</button>
+          <button class="btn-sm" onclick="createSrvFileApi('${escapeHtml(srv.key)}')">📄 ملف جديد</button>
+          <button class="btn-sm acc" onclick="document.getElementById('srvUploadInp').click()">⬆️ رفع ملف</button>
+          <input type="file" id="srvUploadInp" multiple hidden onchange="uploadSrvFilesApi(event,'${escapeHtml(srv.key)}')">
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:0">
+        <table class="nx-table">
+          <thead><tr><th>الاسم</th><th>الحجم</th><th>الإجراءات</th></tr></thead>
+          <tbody>
+            ${(fList.dirs || []).map(d => {
+              const p = portalState.currentSubPath ? `${portalState.currentSubPath}/${d.name}` : d.name;
+              return `<tr>
+                <td style="cursor:pointer;font-weight:700" onclick="enterSubPath('${escapeHtml(p)}')">📁 ${escapeHtml(d.name)}</td>
+                <td>مجلد</td>
+                <td><button class="btn-sm danger" onclick="deleteSrvItemApi('${escapeHtml(srv.key)}','${escapeHtml(d.name)}','dir')">حذف</button></td>
+              </tr>`;
+            }).join("")}
+            ${(fList.files || []).map(f => {
+              const relFile = portalState.currentSubPath ? `${portalState.currentSubPath}/${f.name}` : f.name;
+              return `<tr>
+                <td class="mono">📄 ${escapeHtml(f.name)}</td>
+                <td class="mono">${escapeHtml(f.size || "")}</td>
+                <td style="display:flex;gap:5px;flex-wrap:wrap">
+                  <button class="btn-sm acc" onclick="editSrvFileInMonaco('${escapeHtml(srv.key)}','${escapeHtml(relFile)}')">✏️ تحرير</button>
+                  <button class="btn-sm" onclick="setStartupDirect('${escapeHtml(srv.key)}','${escapeHtml(relFile)}')">⭐ رئيسي</button>
+                  <button class="btn-sm" onclick="renameSrvItemApi('${escapeHtml(srv.key)}','${escapeHtml(f.name)}')">إعادة تسمية</button>
+                  <button class="btn-sm danger" onclick="deleteSrvItemApi('${escapeHtml(srv.key)}','${escapeHtml(f.name)}','file')">حذف</button>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function enterSubPath(p) { portalState.currentSubPath = p; navigatePortal("console"); }
+function goUpSubPath() {
+  const parts = portalState.currentSubPath.split("/");
+  parts.pop();
+  portalState.currentSubPath = parts.join("/");
+  navigatePortal("console");
+}
+
+async function doServerAction(key, act) {
+  const res = await apiJson(`/server/action/${encodeURIComponent(key)}/${encodeURIComponent(act)}`, "POST");
+  if (!res.success) return toast(res.message || "فشل تنفيذ الأمر", "err");
+  if (act === "start" || act === "restart") {
+    portalState.selectedKey = key;
+    startBootCountdown(key, 6);
+    toast("جاري بدء تشغيل السيرفر...", "ok");
+    navigatePortal("console");
+  } else {
+    toast("تم إيقاف السيرفر", "warn");
+    navigatePortal("console");
+  }
+}
+
+async function setStartupFileModal(key, currentFile) {
+  const fName = await askInput({ title: "💿 تعيين الملف الرئيسي", label: "اسم الملف (مثال: main.py)", value: currentFile, okText: "حفظ" });
+  if (fName === null) return;
+  await setStartupDirect(key, fName.trim());
+}
+
+async function setStartupDirect(key, fileName) {
+  const res = await apiJson(`/server/set-startup/${encodeURIComponent(key)}`, "POST", { file: fileName });
+  if (!res.success) return toast(res.message || "فشل التعيين", "err");
+  toast(`تم تعيين الملف الرئيسي: ${fileName}`, "ok");
+  navigatePortal("console");
+}
+
+async function createSrvFolderApi(key) {
+  const name = await askInput({ title: "📁 مجلد جديد", label: "اسم المجلد", okText: "إنشاء" });
+  if (!name || !name.trim()) return;
+  const res = await apiJson(`/files/mkdir/${encodeURIComponent(key)}`, "POST", { path: portalState.currentSubPath, name: name.trim() });
+  if (!res.success) return toast(res.message || "فشل إنشاء المجلد", "err");
+  toast("تم إنشاء المجلد ✅", "ok");
+  navigatePortal("console");
+}
+
+async function createSrvFileApi(key) {
+  const name = await askInput({ title: "📄 ملف جديد", label: "اسم الملف", placeholder: "main.py", okText: "إنشاء" });
+  if (!name || !name.trim()) return;
+  const relFile = portalState.currentSubPath ? `${portalState.currentSubPath}/${name.trim()}` : name.trim();
+  const res = await apiJson(`/files/save/${encodeURIComponent(key)}`, "POST", { file: relFile, content: "" });
+  if (!res.success) return toast(res.message || "فشل إنشاء الملف", "err");
+  toast("تم إنشاء الملف ✅", "ok");
+  navigatePortal("console");
+}
+
+async function uploadSrvFilesApi(e, key) {
+  const files = [...(e.target.files || [])];
+  e.target.value = "";
+  if (!files.length) return;
+  const fd = new FormData();
+  files.forEach(f => fd.append("files", f));
+  const res = await fetch(`/files/upload/${encodeURIComponent(key)}?path=${encodeURIComponent(portalState.currentSubPath)}`, {
+    method: "POST",
+    body: fd
+  }).then(r => r.json()).catch(() => ({ success: false }));
+  if (!res.success) return toast(res.message || "فشل رفع الملفات", "err");
+  toast(`تم رفع ${res.saved || files.length} ملف ✅`, "ok");
+  navigatePortal("console");
+}
+
+async function renameSrvItemApi(key, oldName) {
+  const newName = await askInput({ title: "✏️ إعادة تسمية", label: "الاسم الجديد", value: oldName, okText: "حفظ" });
+  if (!newName || !newName.trim() || newName.trim() === oldName) return;
+  const res = await apiJson(`/files/rename/${encodeURIComponent(key)}`, "POST", { path: portalState.currentSubPath, old: oldName, new: newName.trim() });
+  if (!res.success) return toast(res.message || "فشل إعادة التسمية", "err");
+  toast("تمت إعادة التسمية ✅", "ok");
+  navigatePortal("console");
+}
+
+async function deleteSrvItemApi(key, name, kind) {
+  const ok = await askConfirm({ title: "🗑️ حذف عنصر", message: `حذف <b>${escapeHtml(name)}</b>؟`, okText: "حذف", danger: true });
+  if (!ok) return;
+  const res = await apiJson(`/files/delete/${encodeURIComponent(key)}`, "POST", { path: portalState.currentSubPath, name, kind });
+  if (!res.success) return toast(res.message || "فشل الحذف", "err");
+  toast("تم الحذف ✅", "ok");
+  navigatePortal("console");
+}
+
+async function deleteServerByKey(key) {
+  const ok = await askConfirm({ title: "⚠️ حذف السيرفر", message: `هل أنت متأكد من حذف السيرفر <b>${escapeHtml(key)}</b> نهائياً؟`, okText: "حذف", danger: true });
+  if (!ok) return;
+  const res = await apiJson(`/server/delete/${encodeURIComponent(key)}`, "POST");
+  if (!res.success) return toast(res.message || "فشل حذف السيرفر", "err");
+  toast("تم حذف السيرفر ✅", "ok");
+  navigatePortal("servers");
+}
+
+function openDeleteServerByNameModal() {
+  if (!portalState.servers.length) return toast("لا توجد سيرفرات لحذفها", "warn");
+  const cur = getSelectedServer();
+  openModal({
+    title: "🗑️ حذف سيرفر",
+    html: `<div class="row"><label class="label">اختر السيرفر</label><select class="select mono" id="delKeySel">${portalState.servers.map(s => `<option value="${escapeHtml(s.key)}" ${s.key === cur?.key ? "selected" : ""}>${escapeHtml(s.title)} (${escapeHtml(s.key)})</option>`).join("")}</select></div>`,
+    actions: [
+      { text: "إلغاء" },
+      { text: "متابعة", cls: "danger", onClick: c => { const k = $("#delKeySel").value; c(); deleteServerByKey(k); } }
+    ]
+  });
+}
+
+function renderServicesHtml() {
+  return `
+    <div class="sec-banner">
+      <div><h2>🛒 القوالب والخدمات السريعة</h2><p>أنشئ ملفات تشغيل جاهزة مع تثبيت تلقائي للمكاتب.</p></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>🐍 قالب بوت بايثون</h3>
+        <p style="margin-bottom:10px">ينشئ <span class="mono">bot.py</span> و <span class="mono">requirements.txt</span> ويعينه كملف رئيسي.</p>
+        <button class="btn-sm ok" onclick="applyQuickTemplate('python')">تطبيق على السيرفر المحدد</button>
+      </div>
+      <div class="card">
+        <h3>🟨 قالب سيرفر Node.js</h3>
+        <p style="margin-bottom:10px">ينشئ <span class="mono">index.js</span> و <span class="mono">package.json</span> ويعينه كملف رئيسي.</p>
+        <button class="btn-sm acc" onclick="applyQuickTemplate('node')">تطبيق على السيرفر المحدد</button>
+      </div>
+    </div>
+  `;
+}
+
+async function applyQuickTemplate(kind) {
+  const srv = getSelectedServer();
+  if (!srv) return toast("اختر سيرفراً أولاً", "err");
+  if (kind === "python") {
+    await apiJson(`/files/save/${encodeURIComponent(srv.key)}`, "POST", {
+      file: "bot.py",
+      content: 'import time\n\nprint("Python Bot Running on Server ✅")\nwhile True:\n    time.sleep(60)\n'
+    });
+    await apiJson(`/files/save/${encodeURIComponent(srv.key)}`, "POST", {
+      file: "requirements.txt",
+      content: "requests\n"
+    });
+    await apiJson(`/server/set-startup/${encodeURIComponent(srv.key)}`, "POST", { file: "bot.py" });
+    toast("تم تجهيز قالب بايثون وتعيين bot.py كملف رئيسي ✅", "ok");
+  } else {
+    await apiJson(`/files/save/${encodeURIComponent(srv.key)}`, "POST", {
+      file: "index.js",
+      content: 'console.log("Node.js Server Running ✅");\nsetInterval(() => {}, 60000);\n'
+    });
+    await apiJson(`/server/set-startup/${encodeURIComponent(srv.key)}`, "POST", { file: "index.js" });
+    toast("تم تجهيز قالب Node.js وتعيين index.js كملف رئيسي ✅", "ok");
+  }
+  navigatePortal("console");
+}
+
+function renderSupportHtml() {
+  return `
+    <div class="sec-banner"><div><h2>🛟 الدعم الفني</h2><p>تواصل مع الإدارة عبر تيليجرام لأي مساعدة أو ترقية.</p></div></div>
+    <div class="card">
+      <p style="line-height:1.9">• حساب الدعم: <a href="https://t.me/Y_20_20" target="_blank" style="color:var(--accent);font-weight:700">@Y_20_20</a><br>• قناة التحديثات: <a href="https://t.me/Aehabbb" target="_blank" style="color:var(--accent);font-weight:700">@Aehabbb</a></p>
+    </div>
+  `;
+}
+
+/* ==================== محرر الأكواد (Monaco Editor) المرتبط بالسيرفر ==================== */
+let activeEditorServerKey = "";
+let activeEditorFileRel = "";
+let editor = null;
+const models = {};
+const viewStates = {};
+const state = { files: {}, folders: new Set(), expanded: new Set(["/"]), openTabs: [], active: null, mainFile: null, history: {} };
+
+function getLang(name) {
+  const ext = (name.split(".").pop() || "").toLowerCase();
+  const map = { py: "python", js: "javascript", ts: "typescript", html: "html", css: "css", json: "json", md: "markdown", yml: "yaml", yaml: "yaml", sh: "shell", php: "php", txt: "plaintext" };
+  return map[ext] || "plaintext";
+}
+
+function getFileIcon(name) {
+  const ext = (name.split(".").pop() || "").toLowerCase();
+  return { py: "🐍", js: "📜", json: "📋", md: "📝", html: "🌐", css: "🎨", sh: "💻" }[ext] || "📄";
+}
+
+function openCodeEditorScreen() {
+  const srv = getSelectedServer();
+  if (srv) openServerInMonaco(srv.key);
+  else {
+    showPageScreen("#viewEditor");
+    setTimeout(() => editor && editor.layout(), 50);
+  }
+}
+
+async function openServerInMonaco(key, targetFile = "") {
+  activeEditorServerKey = key;
+  showPageScreen("#viewEditor");
+  setTimeout(() => editor && editor.layout(), 50);
+
+  const list = await apiJson(`/files/list/${encodeURIComponent(key)}?path=`).catch(() => ({ files: [] }));
+  Object.keys(models).forEach(p => { models[p].dispose(); delete models[p]; });
+  state.files = {};
+  state.openTabs = [];
+  state.active = null;
+
+  for (const f of (list.files || [])) {
+    const cRes = await apiJson(`/files/content/${encodeURIComponent(key)}?file=${encodeURIComponent(f.name)}`).catch(() => ({ content: "" }));
+    state.files[f.name] = { name: f.name, content: cRes.content || "", savedContent: cRes.content || "", dirty: false };
+  }
+
+  const first = targetFile && state.files[targetFile] ? targetFile : Object.keys(state.files)[0];
+  if (first) openFile(first);
+  else { renderTabs(); renderTree(); updateTopbar(); }
+}
+
+async function editSrvFileInMonaco(key, relFile) {
+  await openServerInMonaco(key, relFile);
+}
+
+function getOrCreateModel(path) {
+  if (models[path]) return models[path];
+  const f = state.files[path];
+  const m = monaco.editor.createModel(f.content, getLang(f.name));
+  m.onDidChangeContent(() => {
+    const val = m.getValue();
+    state.files[path].content = val;
+    state.files[path].dirty = val !== state.files[path].savedContent;
+    renderTabs();
+    updateTopbar();
+  });
+  models[path] = m;
+  return m;
+}
+
+function openFile(path) {
+  if (!state.files[path]) return;
+  activeEditorFileRel = path;
+  if (!state.openTabs.includes(path)) state.openTabs.push(path);
+  state.active = path;
+  if (editor) {
+    editor.setModel(getOrCreateModel(path));
+    editor.focus();
+  }
+  renderTabs();
+  renderTree();
+  updateTopbar();
+  updateStatus();
+  updateOutline();
+}
+
+function closeTab(path, e) {
+  if (e) e.stopPropagation();
+  const idx = state.openTabs.indexOf(path);
+  if (idx === -1) return;
+  state.openTabs.splice(idx, 1);
+  if (state.active === path) {
+    const next = state.openTabs[idx] || state.openTabs[idx - 1] || null;
+    state.active = null;
+    if (next) openFile(next);
+    else { if (editor) editor.setModel(monaco.editor.createModel("", "plaintext")); renderTabs(); renderTree(); updateTopbar(); }
+  } else renderTabs();
+}
+
+function updateTopbar() {
+  const f = state.active ? state.files[state.active] : null;
+  $("#fname").innerHTML = f ? `${escapeHtml(f.name)}${f.dirty ? '<span id="dirty"> ●</span>' : ""}` : "لا يوجد ملف مفتوح";
+}
+
+function renderTabs() {
+  const box = $("#tabs");
+  box.innerHTML = "";
+  state.openTabs.forEach(path => {
+    const f = state.files[path];
+    if (!f) return;
+    const t = document.createElement("div");
+    t.className = "tab" + (path === state.active ? " active" : "") + (f.dirty ? " dirty" : "");
+    t.innerHTML = `<span>${getFileIcon(f.name)}</span><span class="name">${escapeHtml(f.name)}</span><span class="x">×</span>`;
+    t.onclick = () => openFile(path);
+    t.querySelector(".x").onclick = e => closeTab(path, e);
+    box.appendChild(t);
+  });
+}
+
+function renderTree() {
+  const tree = $("#tree");
+  tree.innerHTML = "";
+  Object.keys(state.files).sort().forEach(path => {
+    const file = state.files[path];
+    const row = document.createElement("div");
+    row.className = "treeItem" + (path === state.active ? " active" : "");
+    row.innerHTML = `<span class="caret"></span><span class="ico">${getFileIcon(file.name)}</span><span class="nm">${escapeHtml(file.name)}${file.dirty ? " ●" : ""}</span>`;
+    row.onclick = () => { openFile(path); closeAllDrawers(); };
+    tree.appendChild(row);
+  });
+}
+
+function updateStatus() {
+  if (!editor) return;
+  const pos = editor.getPosition();
+  if (pos) $("#statPos").textContent = `Ln ${pos.lineNumber}, Col ${pos.column}`;
+  const f = state.active ? state.files[state.active] : null;
+  $("#statLang").textContent = (f ? getLang(f.name) : "plaintext").toUpperCase();
+}
+
+function updateOutline() {
+  const list = $("#outlineList");
+  list.innerHTML = "";
+  const f = state.active ? state.files[state.active] : null;
+  if (!f) { list.innerHTML = `<div class="outlineEmpty">لا يوجد ملف مفتوح</div>`; return; }
+  const items = [];
+  f.content.split("\n").forEach((line, i) => {
+    const t = line.trim();
+    const m = t.match(/^(?:async\s+def|def|class|function)\s+([a-zA-Z0-9_]+)/);
+    if (m) items.push({ line: i + 1, name: m[1] });
+  });
+  if (!items.length) { list.innerHTML = `<div class="outlineEmpty">لا توجد دوال أو كلاسات</div>`; return; }
+  items.forEach(it => {
+    const d = document.createElement("div");
+    d.className = "outItem";
+    d.innerHTML = `<span class="oico">ƒ</span><span>${escapeHtml(it.name)}</span><span style="color:var(--muted);font-size:10px">:${it.line}</span>`;
+    d.onclick = () => { editor?.revealLineInCenter(it.line); closeAllDrawers(); };
+    list.appendChild(d);
+  });
+}
+
+async function saveCurrentFile() {
+  if (!state.active || !activeEditorServerKey) return toast("لا يوجد ملف مفتوح", "warn");
+  const path = state.active;
+  const f = state.files[path];
+  const res = await apiJson(`/files/save/${encodeURIComponent(activeEditorServerKey)}`, "POST", { file: path, content: f.content });
+  if (!res.success) return toast(res.message || "فشل الحفظ", "err");
+  f.savedContent = f.content;
+  f.dirty = false;
+  renderTabs();
+  updateTopbar();
+  toast("تم حفظ الملف على السيرفر ✅", "ok");
+}
+
+$("#saveBtn").onclick = saveCurrentFile;
+$("#backToPortalBtn").onclick = () => { closeAllDrawers(); showPageScreen("#viewPortal"); navigatePortal(portalState.activeSection); };
+
+$("#newFileBtn").onclick = async () => {
+  if (!activeEditorServerKey) return;
+  const name = await askInput({ title: "📄 ملف جديد", label: "اسم الملف", okText: "إنشاء" });
+  if (!name || !name.trim()) return;
+  const fn = name.trim();
+  await apiJson(`/files/save/${encodeURIComponent(activeEditorServerKey)}`, "POST", { file: fn, content: "" });
+  state.files[fn] = { name: fn, content: "", savedContent: "", dirty: false };
+  openFile(fn);
+  toast("تم إنشاء الملف ✅", "ok");
+};
+
+$("#newFolderBtn").onclick = async () => {
+  if (!activeEditorServerKey) return;
+  const name = await askInput({ title: "📁 مجلد جديد", label: "اسم المجلد", okText: "إنشاء" });
+  if (!name || !name.trim()) return;
+  await apiJson(`/files/mkdir/${encodeURIComponent(activeEditorServerKey)}`, "POST", { path: "", name: name.trim() });
+  toast("تم إنشاء المجلد ✅", "ok");
+};
+
+$("#exportBtn").onclick = async () => {
+  if (!window.JSZip) return;
+  const zip = new JSZip();
+  Object.entries(state.files).forEach(([p, f]) => zip.file(p, f.content));
+  const blob = await zip.generateAsync({ type: "blob" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "server-files.zip";
+  a.click();
+  toast("تم تصدير ZIP ✅", "ok");
+};
+
+$("#importBtn").onclick = () => $("#fileImporter").click();
+$("#fileImporter").onchange = async e => {
+  const files = [...(e.target.files || [])];
+  e.target.value = "";
+  if (!files.length || !activeEditorServerKey) return;
+  const fd = new FormData();
+  files.forEach(f => fd.append("files", f));
+  await fetch(`/files/upload/${encodeURIComponent(activeEditorServerKey)}?path=`, { method: "POST", body: fd });
+  await openServerInMonaco(activeEditorServerKey);
+  toast("تم استيراد الملفات ✅", "ok");
+};
+
+$("#findBtn").onclick = () => $("#findBar").classList.toggle("show");
+$("#findClose").onclick = () => $("#findBar").classList.remove("show");
+$("#findInput").oninput = () => {
+  if (!editor) return;
+  const q = $("#findInput").value;
+  const matches = editor.getModel().findMatches(q, false, $("#findRegex").classList.contains("active"), $("#findCase").classList.contains("active"), null, false);
+  $("#findInfo").textContent = `${matches.length ? 1 : 0}/${matches.length}`;
+  if (matches.length) { editor.setSelection(matches[0].range); editor.revealRangeInCenter(matches[0].range); }
+};
+
+$("#moreBtn").onclick = () => openSheet("خيارات المحرر", [
+  { ico: "💾", text: "حفظ الملف", onClick: saveCurrentFile },
+  { ico: "🏠", text: "العودة للوحة التحكم", onClick: () => $("#backToPortalBtn").click() }
+]);
+
+function initMonaco() {
+  require.config({ paths: { vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs" } });
+  require(["vs/editor/editor.main"], function () {
+    editor = monaco.editor.create($("#editor"), {
+      theme: "vs-dark",
+      fontSize: 13.5,
+      fontFamily: "JetBrains Mono, Consolas, monospace",
+      automaticLayout: true,
+      padding: { top: 8, bottom: 20 }
+    });
+    editor.onDidChangeCursorPosition(updateStatus);
+  });
+}
+
+(function runLoader() {
+  const bar = $("#loaderBar"), pct = $("#loaderPct"), loader = $("#loader");
+  let p = 0;
+  const t = setInterval(() => {
+    p = Math.min(100, p + 20);
+    if (bar) bar.style.width = p + "%";
+    if (pct) pct.textContent = p + "%";
+    if (p >= 100) {
+      clearInterval(t);
+      setTimeout(() => { loader?.classList.add("hidden"); setTimeout(() => loader?.remove(), 500); }, 150);
+    }
+  }, 45);
+})();
+
+document.addEventListener("DOMContentLoaded", async () => {
+  initMonaco();
+  await navigatePortal("home");
+});
+</script>
+</body>
+</html>

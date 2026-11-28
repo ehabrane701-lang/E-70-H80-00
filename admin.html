@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NEXUS VPS — لوحة الأدمن</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;600;700;800;900&display=swap">
+<style>
+:root{
+  --bg:#090909;--panel:#121212;--panel2:#181818;--border:#292929;
+  --text:#eee;--muted:#8b8b8b;--accent:#e63946;--accent2:#9f1729;
+  --ok:#4ade80;--warn:#facc15;--danger:#ef4444;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo",system-ui,sans-serif;padding:16px}
+.mono{font-family:"JetBrains Mono",monospace;direction:ltr}
+.wrap{max-width:1160px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--panel);border:1px solid var(--border);border-right:4px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat .l{font-size:12px;color:var(--muted);font-weight:700}
+.stat .v{font-size:22px;font-weight:900;margin-top:4px;font-family:"Orbitron",sans-serif}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:650px}
+th{text-align:right;padding:10px;background:var(--panel2);color:var(--muted);border-bottom:1px solid var(--border)}
+td{padding:10px;border-bottom:1px solid var(--border)}
+.btn{padding:7px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ok{background:rgba(74,222,128,.15);border-color:var(--ok);color:var(--ok)}
+.btn.warn{background:rgba(250,204,21,.15);border-color:var(--warn);color:var(--warn)}
+.btn.danger{background:rgba(239,68,68,.15);border-color:var(--danger);color:var(--danger)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px}
+.input{width:100%;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h2 style="margin:0">🛡️ لوحة الأدمن — NEXUS VPS</h2>
+      <div style="font-size:12px;color:var(--muted)" id="sysInfo">جاري تحميل بيانات النظام...</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ok" onclick="loadAllAdmin()">🔄 تحديث</button>
+      <button class="btn" onclick="location.href='/'">🏠 الرئيسية</button>
+      <button class="btn danger" onclick="location.href='/logout'">🚪 خروج</button>
+    </div>
+  </div>
+
+  <div class="grid-4" id="srvStats"></div>
+  <div class="grid-3" id="usrStats"></div>
+
+  <div class="card">
+    <h3 style="margin-top:0">➕ إنشاء مستخدم جديد</h3>
+    <div class="row">
+      <input class="input mono" id="cuUser" placeholder="اسم المستخدم">
+      <input class="input mono" id="cuPass" placeholder="كلمة المرور">
+      <input class="input mono" id="cuEmail" placeholder="البريد الإلكتروني">
+      <input class="input mono" id="cuLimit" type="number" value="1" placeholder="حد السيرفرات">
+      <input class="input mono" id="cuDays" type="number" value="30" placeholder="الأيام">
+    </div>
+    <button class="btn acc" onclick="adminCreateUser()">إنشاء الحساب</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">🖥️ جميع السيرفرات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المفتاح</th><th>الاسم</th><th>المالك</th><th>الملف الرئيسي</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="adminSrvBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">👥 المستخدمون</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المستخدم</th><th>السيرفرات</th><th>الحد</th><th>الحالة</th><th>مميز</th><th>إجراءات</th></tr></thead>
+        <tbody id="adminUsrBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+async function api(url, method = "GET", body = null) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+async function loadAllAdmin() {
+  const [qs, srvs, usrs, sys] = await Promise.all([
+    api("/api/admin/quickstats"),
+    api("/api/admin/servers"),
+    api("/api/admin/users"),
+    api("/api/admin/system")
+  ]);
+
+  if (qs.success) {
+    const s = qs.stats;
+    document.getElementById("srvStats").innerHTML = `
+      <div class="stat"><div class="l">إجمالي السيرفرات</div><div class="v">${s.servers_total}</div></div>
+      <div class="stat"><div class="l">قيد التشغيل</div><div class="v" style="color:var(--ok)">${s.servers_running}</div></div>
+      <div class="stat"><div class="l">قيد التثبيت/البدء</div><div class="v" style="color:var(--warn)">${s.servers_installing}</div></div>
+      <div class="stat"><div class="l">محظورة</div><div class="v" style="color:var(--danger)">${s.servers_banned}</div></div>
+    `;
+    document.getElementById("usrStats").innerHTML = `
+      <div class="stat"><div class="l">إجمالي المستخدمين</div><div class="v">${s.users_total}</div></div>
+      <div class="stat"><div class="l">النشطون</div><div class="v" style="color:var(--ok)">${s.users_active}</div></div>
+      <div class="stat"><div class="l">المميزون (PRO)</div><div class="v" style="color:var(--warn)">${s.users_premium}</div></div>
+    `;
+  }
+
+  if (sys.success) {
+    const x = sys.system;
+    document.getElementById("sysInfo").textContent = `CPU: ${x.cpu_percent}% · RAM: ${x.mem_used}/${x.mem_total} (${x.mem_percent}%) · Disk: ${x.disk_used}/${x.disk_total} · Uptime: ${x.uptime} · Python ${x.python_version}`;
+  }
+
+  if (srvs.success) {
+    document.getElementById("adminSrvBody").innerHTML = (srvs.servers || []).map(s => `
+      <tr>
+        <td class="mono">${s.key}</td>
+        <td>${s.title}</td>
+        <td class="mono">${s.owner}</td>
+        <td class="mono">${s.startup_file || "—"}</td>
+        <td>${s.status}</td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn warn" onclick="toggleBanSrv('${s.key}', ${s.status !== 'Banned'})">${s.status === 'Banned' ? 'فك الحظر' : 'حظر'}</button>
+          <button class="btn danger" onclick="delSrv('${s.key}')">حذف</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  if (usrs.success) {
+    document.getElementById("adminUsrBody").innerHTML = (usrs.users || []).map(u => `
+      <tr>
+        <td class="mono">${u.username}</td>
+        <td class="mono">${u.servers}</td>
+        <td class="mono">${u.server_limit}</td>
+        <td>${u.active ? "نشط" : "محظور"}</td>
+        <td>${u.premium ? "نعم" : "لا"}</td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn ${u.active ? 'danger' : 'ok'}" onclick="updUser('${u.username}', {active: ${!u.active}})">${u.active ? 'حظر' : 'تفعيل'}</button>
+          <button class="btn warn" onclick="updUser('${u.username}', {premium: ${!u.premium}})">${u.premium ? 'إلغاء PRO' : 'ترقية PRO'}</button>
+          <button class="btn ok" onclick="updUser('${u.username}', {add_days: 30})">+30 يوم</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+}
+
+async function toggleBanSrv(key, banned) {
+  await api("/api/admin/server/ban", "POST", { key, banned });
+  loadAllAdmin();
+}
+
+async function delSrv(key) {
+  if (!confirm("حذف السيرفر نهائياً؟")) return;
+  await api("/api/admin/server/delete", "POST", { key });
+  loadAllAdmin();
+}
+
+async function updUser(username, payload) {
+  await api("/api/admin/user/update", "POST", { username, ...payload });
+  loadAllAdmin();
+}
+
+async function adminCreateUser() {
+  const payload = {
+    username: document.getElementById("cuUser").value.trim(),
+    password: document.getElementById("cuPass").value.trim(),
+    email: document.getElementById("cuEmail").value.trim(),
+    server_limit: parseInt(document.getElementById("cuLimit").value || "1", 10),
+    days: parseInt(document.getElementById("cuDays").value || "30", 10)
+  };
+  const r = await api("/api/admin/create-user", "POST", payload);
+  alert(r.message || (r.success ? "تم الإنشاء" : "فشل الإنشاء"));
+  loadAllAdmin();
+}
+
+loadAllAdmin();
+</script>
+</body>
+</html>

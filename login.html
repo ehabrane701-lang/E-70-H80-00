@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>استضافة.  — ابن اليمن</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;600;700;800;900&display=swap">
+<style>
+  :root {
+    --bg: #090909;
+    --panel: #121212;
+    --panel2: #181818;
+    --border: #292929;
+    --text: #eeeeee;
+    --muted: #8b8b8b;
+    --accent: #e63946;
+    --accent2: #9f1729;
+    --cyan: #00d9ff;
+    --danger: #ef4444;
+    --ok: #4ade80;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+    width: 100%;
+    background-color: #090909;
+    color: var(--text);
+    font-family: "Cairo", "Orbitron", Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", monospace;
+    direction: ltr;
+  }
+
+  .orbitron {
+    font-family: "Orbitron", sans-serif;
+  }
+
+  /* =========================================================
+     المرحلة 1: شاشة البداية والحلقات والحركات (#loader)
+     ========================================================= */
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    overflow: hidden;
+    background: #030507;
+    color: #fff;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+
+  #loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #loader:before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(0, 195, 255, 0.12), transparent 27%),
+      radial-gradient(circle at 20% 20%, rgba(83, 0, 255, 0.08), transparent 30%),
+      radial-gradient(circle at 85% 80%, rgba(0, 120, 255, 0.06), transparent 32%);
+    pointer-events: none;
+  }
+
+  #loader .grid {
+    position: fixed;
+    inset: -30%;
+    opacity: 0.18;
+    background-image:
+      linear-gradient(rgba(0, 190, 255, 0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 190, 255, 0.18) 1px, transparent 1px);
+    background-size: 55px 55px;
+    transform: perspective(500px) rotateX(65deg) translateY(28%);
+    animation: gridMove 8s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes gridMove {
+    to {
+      transform: perspective(500px) rotateX(65deg) translateY(34%);
+    }
+  }
+
+  #loader .wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  #loader .hud {
+    position: absolute;
+    width: min(84vw, 440px);
+    height: min(84vw, 440px);
+    border-radius: 50%;
+    border: 1px solid rgba(0, 220, 255, 0.13);
+    pointer-events: none;
+  }
+
+  #loader .hud:before,
+  #loader .hud:after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  #loader .hud:before {
+    inset: 18px;
+    border: 1px dashed rgba(0, 220, 255, 0.2);
+    animation: spin 18s linear infinite;
+  }
+
+  #loader .hud:after {
+    inset: 48px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  #loader .arc {
+    position: absolute;
+    width: min(84vw, 440px);
+    height: min(84vw, 440px);
+    border-radius: 50%;
+    border: 5px solid transparent;
+    border-top-color: #00d9ff;
+    border-right-color: #1f8bff;
+    filter: drop-shadow(0 0 12px #00d0ff);
+    animation: spin 2.2s linear infinite;
+    pointer-events: none;
+  }
+
+  #loader .arc2 {
+    position: absolute;
+    width: min(66vw, 350px);
+    height: min(66vw, 350px);
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-bottom-color: #ff2d55;
+    border-left-color: #ff8a00;
+    filter: drop-shadow(0 0 10px rgba(255, 45, 85, 0.7));
+    animation: spinRev 3s linear infinite;
+    pointer-events: none;
+  }
+
+  #loader .center {
+    text-align: center;
+    z-index: 2;
+    padding: 0 16px;
+  }
+
+  #loader .host-label {
+    font-size: clamp(14px, 3.2vw, 18px);
+    font-weight: 800;
+    color: #00d9ff;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    text-shadow: 0 0 10px rgba(0, 217, 255, 0.35);
+  }
+
+  #loader .logo {
+    font-family: "Orbitron", Arial, sans-serif;
+    font-size: clamp(28px, 7.5vw, 56px);
+    font-weight: 900;
+    letter-spacing: 8px;
+    text-indent: 8px;
+    text-shadow: 0 0 16px rgba(0, 217, 255, 0.5);
+  }
+
+  #loader .logo span {
+    color: #00d9ff;
+  }
+
+  #loader .line {
+    width: 210px;
+    height: 2px;
+    margin: 12px auto 10px;
+    background: linear-gradient(90deg, transparent, #00d9ff, transparent);
+  }
+
+  #loader .sub {
+    font-family: "Orbitron", Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-indent: 4px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  #loader .author {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ff8a00;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 10px rgba(255, 138, 0, 0.35);
+  }
+
+  #loader .bar {
+    width: 210px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 14px auto 0;
+    overflow: hidden;
+    border-radius: 9px;
+  }
+
+  #loader .bar i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00d9ff, #0077ff, #ff2d55);
+    box-shadow: 0 0 10px #00d9ff;
+    transition: width 0.18s ease-out;
+  }
+
+  #loader .pct {
+    font-family: "Orbitron", Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #00d9ff;
+    margin-top: 8px;
+  }
+
+  .loader-actions {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 320;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: min(92vw, 440px);
+  }
+
+  .replay-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 217, 255, 0.45);
+    background: rgba(0, 217, 255, 0.12);
+    color: #00d9ff;
+    font-family: "Cairo", "Orbitron", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .replay-btn:hover {
+    background: rgba(0, 217, 255, 0.22);
+    transform: translateY(-1px);
+  }
+
+  .skip-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(230, 57, 70, 0.45);
+    background: rgba(230, 57, 70, 0.15);
+    color: #ff9aa2;
+    font-family: "Cairo", "Orbitron", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .skip-btn:hover {
+    background: rgba(230, 57, 70, 0.28);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes spinRev {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  /* =========================================================
+     البطاقات والواجهة الموحدة للمراحل (إنشاء حساب، دخول، لوحة)
+     ========================================================= */
+  .app-shell {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 14px 24px;
+    background:
+      radial-gradient(circle at 80% 15%, rgba(230, 57, 70, 0.14), transparent 38%),
+      radial-gradient(circle at 15% 85%, rgba(0, 217, 255, 0.08), transparent 40%),
+      var(--bg);
+  }
+
+  .stage-card {
+    width: 100%;
+    max-width: 460px;
+    margin: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 18px;
+    padding: 22px 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    animation: fadeSlideIn 0.35s ease;
+  }
+
+  .stage-card.cyan-top {
+    border-top-color: var(--cyan);
+  }
+
+  @keyframes fadeSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .logo-vps {
+    font-family: "Orbitron", sans-serif;
+    font-weight: 900;
+    font-size: 19px;
+    letter-spacing: 2px;
+  }
+
+  .logo-vps span {
+    color: var(--accent);
+  }
+
+  .logo-vps.cyan-mode span {
+    color: var(--cyan);
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(230, 57, 70, 0.14);
+    color: #ff7580;
+    border: 1px solid rgba(230, 57, 70, 0.35);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge.cyan {
+    background: rgba(0, 217, 255, 0.12);
+    color: var(--cyan);
+    border-color: rgba(0, 217, 255, 0.35);
+  }
+
+  .badge.ok {
+    background: rgba(74, 222, 128, 0.14);
+    color: var(--ok);
+    border-color: rgba(74, 222, 128, 0.35);
+  }
+
+  .stage-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .stage-sub {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .info-box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 15px;
+    font-size: 12px;
+    line-height: 1.75;
+  }
+
+  .field-group {
+    margin-bottom: 12px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 11px 12px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .field-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.16);
+  }
+
+  .field-input.cyan-focus:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(0, 217, 255, 0.16);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 11px;
+    border: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-cyan {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 11px;
+    border: 0;
+    background: linear-gradient(135deg, #00b8d9, #0077ff);
+    color: #041017;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+  }
+
+  .btn-cyan:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .btn-cyan:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .btn-secondary:hover {
+    background: #202020;
+    border-color: #3a3a3a;
+  }
+
+  .msg-box {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+  .msg-box.err {
+    display: block;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid var(--danger);
+    color: #fca5a5;
+  }
+
+  .msg-box.ok {
+    display: block;
+    background: rgba(74, 222, 128, 0.14);
+    border: 1px solid var(--ok);
+    color: var(--ok);
+  }
+
+  .msg-box.info {
+    display: block;
+    background: rgba(0, 217, 255, 0.12);
+    border: 1px solid rgba(0, 217, 255, 0.45);
+    color: #9aefff;
+  }
+
+  .card-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  .card-foot a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .card-foot a:hover {
+    text-decoration: underline;
+  }
+
+  /* شريط التحكم السفلي الموحد لإعادة تشغيل الحركة أو التنقل */
+  .global-bar {
+    width: 100%;
+    max-width: 460px;
+    margin: 14px auto 0;
+    padding: 10px 12px;
+    background: rgba(18, 18, 18, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .global-bar-btn {
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(0, 217, 255, 0.35);
+    background: rgba(0, 217, 255, 0.1);
+    color: var(--cyan);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .global-bar-btn:hover {
+    background: rgba(0, 217, 255, 0.2);
+  }
+
+  .step-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .step-pill {
+    padding: 4px 8px;
+    border-radius: 99px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+  }
+
+  .step-pill.active {
+    color: #fff;
+    border-color: var(--accent);
+    background: rgba(230, 57, 70, 0.2);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 16px;
+  }
+
+  .stat-box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .stat-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+  <!-- =========================================================
+       المرحلة 1: شاشة البداية والحلقات المتحركة (#loader)
+       ========================================================= -->
+  <div id="loader" aria-hidden="false">
+    <div class="grid"></div>
+    <div class="wrap">
+      <div class="hud"></div>
+      <div class="arc"></div>
+      <div class="arc2"></div>
+      <div class="center">
+        <div class="host-label">استضافة.</div>
+        <div class="logo">NE<span>X</span>US</div>
+        <div class="line"></div>
+        <div class="sub">LOADING VPS</div>
+        <div class="author">ابن اليمن</div>
+        <div class="bar"><i id="loaderBar"></i></div>
+        <div class="pct" id="loaderPct">0%</div>
+      </div>
+    </div>
+
+    <div class="loader-actions">
+      <button type="button" class="replay-btn" id="loaderReplayBtn" onclick="startLoader()">إعادة تشغيل الحركة</button>
+      <button type="button" class="skip-btn" id="loaderSkipBtn" onclick="finishLoaderImmediately()">تخطي إلى إنشاء الحساب ←</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       الواجهة الرئيسية المتكاملة (المراحل 2 و 3 و 4)
+       ========================================================= -->
+  <main class="app-shell" id="appShell">
+
+    <!-- -------------------------------------------------------
+         المرحلة 2: شاشة إنشاء حساب جديد
+         ------------------------------------------------------- -->
+    <section id="registerStage" class="stage-card cyan-top" aria-label="إنشاء حساب جديد">
+      <div class="brand">
+        <div class="logo-vps cyan-mode">NE<span>X</span>US VPS</div>
+        <span class="badge cyan">✨ إنشاء حساب</span>
+      </div>
+
+      <h1 class="stage-title">✨ إنشاء حساب جديد</h1>
+      <p class="stage-sub">أنشئ حسابك أولاً في منصة استضافة نيكسوس، وبعدها سيتم نقلك إلى شاشة تسجيل الدخول.</p>
+
+      <div class="info-box">
+        📌 الخطوة الأولى إلزامية قبل تسجيل الدخول: أدخل اسم مستخدم واضح وكلمة مرور قوية.<br>
+        <span style="color: var(--muted);">الحسابات تُحفظ محلياً في المتصفح مع دعم تلقائي لربط السيرفر عند توفره.</span>
+      </div>
+
+      <div id="regMsgBox" class="msg-box" role="alert"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="regUser">اسم المستخدم *</label>
+          <input
+            class="field-input cyan-focus mono"
+            id="regUser"
+            type="text"
+            placeholder="مثال: yemen_dev"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regEmail">البريد الإلكتروني أو ملاحظة الخدمة (اختياري)</label>
+          <input
+            class="field-input cyan-focus"
+            id="regEmail"
+            type="text"
+            placeholder="example@nexus.ye أو اسم المشروع"
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regPass">كلمة المرور *</label>
+          <input
+            class="field-input cyan-focus mono"
+            id="regPass"
+            type="password"
+            placeholder="6 أحرف أو أكثر"
+            autocomplete="new-password"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regPassConfirm">تأكيد كلمة المرور *</label>
+          <input
+            class="field-input cyan-focus mono"
+            id="regPassConfirm"
+            type="password"
+            placeholder="أعد كتابة كلمة المرور"
+            autocomplete="new-password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn-cyan" id="regBtn">🚀 إنشاء الحساب والانتقال للدخول</button>
+      </form>
+
+      <button type="button" class="btn-secondary" onclick="switchStage('login')">
+        🔐 لدي حساب بالفعل — الانتقال إلى تسجيل الدخول
+      </button>
+
+      <div class="card-foot">
+        تواصل مع الدعم الفني: <a href="https://t.me/Y_20_20" target="_blank" rel="noopener noreferrer">@Y_20_20</a>
+        · قناة التحديثات: <a href="https://t.me/Aehabbb" target="_blank" rel="noopener noreferrer">@Aehabbb</a>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         المرحلة 3: شاشة تسجيل الدخول
+         ------------------------------------------------------- -->
+    <section id="loginStage" class="stage-card" style="display: none;" aria-label="تسجيل الدخول">
+      <div class="brand">
+        <div class="logo-vps">NE<span>X</span>US VPS</div>
+        <span class="badge">🏠 تسجيل الدخول</span>
+      </div>
+
+      <h1 class="stage-title">🏠 تسجيل الدخول</h1>
+      <p class="stage-sub">سجّل الدخول إلى حسابك لإدارة خوادمك وملفاتك وخدماتك.</p>
+
+      <div class="info-box">
+        🔐 أدخل بيانات الحساب الذي أنشأته للوصول إلى لوحة التحكم.<br>
+        <span style="color: var(--muted);">تواصل مع الدعم: @Y_20_20</span>
+      </div>
+
+      <div id="msgBox" class="msg-box" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="loginUser">اسم المستخدم</label>
+          <input
+            class="field-input mono"
+            id="loginUser"
+            type="text"
+            placeholder="اسم المستخدم"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="loginPass">كلمة المرور</label>
+          <input
+            class="field-input mono"
+            id="loginPass"
+            type="password"
+            placeholder="كلمة المرور"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn-primary" id="loginBtn">🔐 دخول</button>
+      </form>
+
+      <button type="button" class="btn-secondary" onclick="switchStage('register')">
+        ✨ إنشاء حساب جديد / العودة لإنشاء الحساب
+      </button>
+
+      <div class="card-foot">
+        تواصل مع الدعم الفني: <a href="https://t.me/Y_20_20" target="_blank" rel="noopener noreferrer">@Y_20_20</a>
+        · قناة التحديثات: <a href="https://t.me/Aehabbb" target="_blank" rel="noopener noreferrer">@Aehabbb</a>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         المرحلة 4: لوحة الترحيب وإدارة الحساب بعد الدخول
+         ------------------------------------------------------- -->
+    <section id="dashboardStage" class="stage-card cyan-top" style="display: none;" aria-label="لوحة تحكم الحساب">
+      <div class="brand">
+        <div class="logo-vps cyan-mode">NE<span>X</span>US VPS</div>
+        <span class="badge ok">✅ متصل</span>
+      </div>
+
+      <h1 class="stage-title">مرحباً بك في استضافة. </h1>
+      <p class="stage-sub">تم التحقق من هويتك بنجاح. يمكنك الآن استعراض حالة حسابك أو اختبار التسلسل من البداية.</p>
+
+      <div id="dashMsgBox" class="msg-box ok">تم تسجيل الدخول بنجاح ✅</div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">اسم المستخدم</div>
+          <div class="stat-val mono" id="dashUsername">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">حالة الجلسة</div>
+          <div class="stat-val" style="color: var(--ok);">نشطة ومفعلة</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">البيانات الإضافية</div>
+          <div class="stat-val" id="dashNote" style="font-size: 12px; word-break: break-word;">غير محددة</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">المنطقة</div>
+          <div class="stat-val"> ابن اليمن</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-cyan" onclick="startLoader()">
+        🔄 إعادة تشغيل شاشة التحميل (المرحلة 1)
+      </button>
+
+      <button type="button" class="btn-secondary" onclick="logoutUser()">
+        🚪 تسجيل الخروج والعودة لشاشة الدخول
+      </button>
+
+      <div class="card-foot">
+        تواصل مع الدعم الفني: <a href="https://t.me/Y_20_20" target="_blank" rel="noopener noreferrer">@Y_20_20</a>
+        · قناة التحديثات: <a href="https://t.me/Aehabbb" target="_blank" rel="noopener noreferrer">@Aehabbb</a>
+      </div>
+    </section>
+
+    <!-- شريط سفلي موحد لإعادة تشغيل الحركة في أي وقت ومتابعة المرحلة -->
+    <footer class="global-bar" aria-label="شريط التنقل والحركة">
+      <button type="button" class="global-bar-btn" onclick="startLoader()">
+        ▶ إعادة تشغيل الحركة
+      </button>
+      <div class="step-pills">
+        <span class="step-pill" id="pill-register">1. إنشاء حساب</span>
+        <span class="step-pill" id="pill-login">2. دخول</span>
+        <span class="step-pill" id="pill-dash">3. الحساب</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // مفاتيح التخزين المحلي لإدارة الحسابات والجلسة
+    const STORAGE_USERS_KEY = "nexus_vps_accounts_v1";
+    const STORAGE_SESSION_KEY = "nexus_vps_active_session_v1";
+
+    let loaderTimer = null;
+    let loaderTransitionTimeout = null;
+    let currentStage = "register";
+    let activeUser = null;
+
+    /**
+     * قراءة قائمة الحسابات المحفوظة في localStorage بأمان
+     */
+    function getStoredUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USERS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    /**
+     * حفظ قائمة الحسابات في localStorage بأمان
+     */
+    function saveStoredUsers(users) {
+      try {
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+      } catch (err) {
+        // تجاهل خطأ امتلاء التخزين إن حدث
+      }
+    }
+
+    /**
+     * حفظ الجلسة الحالية
+     */
+    function saveSession(userObj) {
+      try {
+        if (userObj) {
+          localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(userObj));
+        } else {
+          localStorage.removeItem(STORAGE_SESSION_KEY);
+        }
+      } catch (err) {
+        // تجاهل الخطأ
+      }
+    }
+
+    /**
+     * استرجاع الجلسة الحالية
+     */
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    /**
+     * إظهار رسالة داخل صندوق محدد
+     */
+    function setMessage(boxId, text, type) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (!text || !type) {
+        box.className = "msg-box";
+        box.textContent = "";
+        return;
+      }
+      box.className = "msg-box " + type;
+      box.textContent = text;
+    }
+
+    /**
+     * التبديل بين المراحل: "register" | "login" | "dashboard"
+     */
+    function switchStage(stageName) {
+      currentStage = stageName;
+
+      const regEl = document.getElementById("registerStage");
+      const loginEl = document.getElementById("loginStage");
+      const dashEl = document.getElementById("dashboardStage");
+
+      const pillReg = document.getElementById("pill-register");
+      const pillLogin = document.getElementById("pill-login");
+      const pillDash = document.getElementById("pill-dash");
+
+      if (regEl) regEl.style.display = stageName === "register" ? "block" : "none";
+      if (loginEl) loginEl.style.display = stageName === "login" ? "block" : "none";
+      if (dashEl) dashEl.style.display = stageName === "dashboard" ? "block" : "none";
+
+      if (pillReg) pillReg.classList.toggle("active", stageName === "register");
+      if (pillLogin) pillLogin.classList.toggle("active", stageName === "login");
+      if (pillDash) pillDash.classList.toggle("active", stageName === "dashboard");
+
+      if (stageName === "dashboard" && activeUser) {
+        const uEl = document.getElementById("dashUsername");
+        const nEl = document.getElementById("dashNote");
+        if (uEl) uEl.textContent = activeUser.username || "—";
+        if (nEl) nEl.textContent = activeUser.emailOrNote && activeUser.emailOrNote.trim() ? activeUser.emailOrNote.trim() : "غير محددة";
+      }
+    }
+
+    /**
+     * إنهاء شاشة التحميل والانتقال إلى المرحلة التالية (إنشاء الحساب افتراضياً)
+     */
+    function finishLoaderImmediately() {
+      clearInterval(loaderTimer);
+      clearTimeout(loaderTransitionTimeout);
+
+      const loader = document.getElementById("loader");
+      const bar = document.getElementById("loaderBar");
+      const pct = document.getElementById("loaderPct");
+
+      if (bar) bar.style.width = "100%";
+      if (pct) pct.textContent = "100%";
+
+      if (loader) {
+        loader.classList.add("hidden");
+        loader.setAttribute("aria-hidden", "true");
+      }
+
+      // كما هو مطلوب: أولاً إنشاء الحساب ثم تسجيل الدخول (إلا إذا كان هناك مستخدم مسجل دخول بالفعل)
+      if (activeUser && activeUser.username) {
+        switchStage("dashboard");
+      } else {
+        switchStage("register");
+      }
+    }
+
+    /**
+     * بدء أو إعادة تشغيل شاشة التحميل (#loader) من 0% إلى 100%
+     */
+    function startLoader() {
+      const loader = document.getElementById("loader");
+      const bar = document.getElementById("loaderBar");
+      const pct = document.getElementById("loaderPct");
+      if (!loader || !bar || !pct) return;
+
+      clearInterval(loaderTimer);
+      clearTimeout(loaderTransitionTimeout);
+
+      let p = 0;
+      bar.style.width = "0%";
+      pct.textContent = "0%";
+      loader.classList.remove("hidden");
+      loader.setAttribute("aria-hidden", "false");
+
+      loaderTimer = setInterval(() => {
+        p += Math.floor(8 + Math.random() * 14);
+        if (p >= 100) p = 100;
+        bar.style.width = p + "%";
+        pct.textContent = p + "%";
+
+        if (p >= 100) {
+          clearInterval(loaderTimer);
+          loaderTransitionTimeout = setTimeout(() => {
+            finishLoaderImmediately();
+          }, 260);
+        }
+      }, 65);
+    }
+
+    /**
+     * معالجة نموذج إنشاء الحساب الجديد
+     */
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMessage("regMsgBox", "", "");
+
+      const username = document.getElementById("regUser").value.trim();
+      const emailOrNote = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPass").value;
+      const confirmPassword = document.getElementById("regPassConfirm").value;
+
+      if (!username) {
+        return setMessage("regMsgBox", "يرجى إدخال اسم المستخدم", "err");
+      }
+      if (username.length < 3) {
+        return setMessage("regMsgBox", "يجب أن يكون اسم المستخدم 3 أحرف على الأقل", "err");
+      }
+      if (!password || password.length < 6) {
+        return setMessage("regMsgBox", "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل", "err");
+      }
+      if (password !== confirmPassword) {
+        return setMessage("regMsgBox", "كلمة المرور وتأكيدها غير متطابقين", "err");
+      }
+
+      const btn = document.getElementById("regBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري إنشاء الحساب...";
+
+      // محاولة إرسال الطلب إلى API إن وجد، مع اعتماد التخزين المحلي بسلاسة عند عدم وجود سيرفر خلفي
+      let apiSucceeded = false;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1200);
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, emailOrNote, password }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data && data.success === false) {
+            btn.disabled = false;
+            btn.textContent = "🚀 إنشاء الحساب والانتقال للدخول";
+            return setMessage("regMsgBox", data.message || "تعذر إنشاء الحساب من السيرفر", "err");
+          }
+          apiSucceeded = true;
+        }
+      } catch (_) {
+        // متابعة الحفظ المحلي تلقائياً في البيئات المستقلة أو المعاينة
+      }
+
+      const users = getStoredUsers();
+      const existingIndex = users.findIndex(
+        (u) => String(u.username).toLowerCase() === username.toLowerCase()
+      );
+
+      const accountRecord = {
+        username,
+        emailOrNote,
+        password,
+        createdAt: new Date().toISOString(),
+        syncedWithApi: apiSucceeded
+      };
+
+      if (existingIndex >= 0) {
+        // تحديث كلمة المرور أو البيانات إن أراد المستخدم إعادة تسجيل بنفس الاسم محلياً
+        users[existingIndex] = accountRecord;
+      } else {
+        users.push(accountRecord);
+      }
+      saveStoredUsers(users);
+
+      setMessage("regMsgBox", "تم إنشاء الحساب بنجاح ✅ جاري الانتقال إلى تسجيل الدخول...", "ok");
+
+      // تعبئة اسم المستخدم تلقائياً في شاشة تسجيل الدخول لتسهيل الخطوة التالية
+      const loginUserInput = document.getElementById("loginUser");
+      const loginPassInput = document.getElementById("loginPass");
+      if (loginUserInput) loginUserInput.value = username;
+      if (loginPassInput) loginPassInput.value = "";
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "🚀 إنشاء الحساب والانتقال للدخول";
+        setMessage("regMsgBox", "", "");
+        switchStage("login");
+        setMessage("msgBox", "تم إنشاء الحساب (" + username + ") بنجاح ✅ أدخل كلمة المرور لتسجيل الدخول.", "info");
+      }, 500);
+    });
+
+    /**
+     * معالجة نموذج تسجيل الدخول
+     */
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMessage("msgBox", "", "");
+
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+
+      if (!username || !password) {
+        return setMessage("msgBox", "يرجى إدخال اسم المستخدم وكلمة المرور", "err");
+      }
+
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري التحقق...";
+
+      // التحقق أولاً من الحسابات المنشأة محلياً
+      const users = getStoredUsers();
+      const matchedLocal = users.find(
+        (u) =>
+          String(u.username).toLowerCase() === username.toLowerCase() &&
+          u.password === password
+      );
+
+      if (matchedLocal) {
+        activeUser = {
+          username: matchedLocal.username,
+          emailOrNote: matchedLocal.emailOrNote || "",
+          is_admin: false
+        };
+        saveSession(activeUser);
+        setMessage("msgBox", "تم تسجيل الدخول بنجاح ✅", "ok");
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = "🔐 دخول";
+          setMessage("msgBox", "", "");
+          switchStage("dashboard");
+        }, 350);
+        return;
+      }
+
+      // محاولة التحقق عبر /api/auth/login إن كان هناك سيرفر خلفي نشط
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1400);
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          btn.disabled = false;
+          btn.textContent = "🔐 دخول";
+          return setMessage("msgBox", data.message || "بيانات الدخول غير صحيحة أو يجب إنشاء حساب أولاً", "err");
+        }
+        activeUser = {
+          username,
+          emailOrNote: data.email || "",
+          is_admin: Boolean(data.is_admin)
+        };
+        saveSession(activeUser);
+        setMessage("msgBox", "تم تسجيل الدخول بنجاح ✅", "ok");
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = "🔐 دخول";
+          setMessage("msgBox", "", "");
+          switchStage("dashboard");
+        }, 350);
+      } catch (_) {
+        btn.disabled = false;
+        btn.textContent = "🔐 دخول";
+        setMessage("msgBox", "بيانات الدخول غير صحيحة. تأكد من إنشاء حساب أولاً ثم إدخال البيانات الصحيحة.", "err");
+      }
+    });
+
+    /**
+     * تسجيل الخروج والعودة إلى شاشة الدخول
+     */
+    function logoutUser() {
+      activeUser = null;
+      saveSession(null);
+      const loginPassInput = document.getElementById("loginPass");
+      if (loginPassInput) loginPassInput.value = "";
+      switchStage("login");
+      setMessage("msgBox", "تم تسجيل الخروج بنجاح.", "info");
+    }
+
+    // تهيئة التطبيق عند تحميل الصفحة: تبدأ شاشة التحميل أولاً ثم تنتقل تلقائياً إلى إنشاء الحساب
+    document.addEventListener("DOMContentLoaded", () => {
+      activeUser = loadSession();
+      switchStage("register");
+      startLoader();
+    });
+  </script>
+</body>
+</html>
